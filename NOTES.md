@@ -57,3 +57,8 @@ Decisions, observations, gaps and questions, newest last.
     - My contact person, and the date of the walkthrough
 - **Next action:** Phase 1, Map.
 
+### 2026-11-25 | Phase 0 | Decision
+- **What:** Added the client brief to docs/CLIENT_BRIEF.md.
+- **Why it matters:** The client is fictional, so the brief helps demo readers understand the starting point. With a real client, the brief stays private and only the kickoff summary in NOTES goes in the repo.
+- **Evidence:** docs/CLIENT_BRIEF.md; commit "Add fictional client brief for demo context".
+- **Next action:** Phase 1, Map.
