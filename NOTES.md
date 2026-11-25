@@ -74,4 +74,10 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The map is the base for every check and for the data catalogue.
 - **Evidence:** sql/qa/00_inventory.sql; result table audit_qa.inv_tables.
 - **Next action:** Phase 1, step 2: list every column with its type.
-- 
+
+### 2026-11-25 | Map | Observation
+- **What:** All 27 tables show 19 Nov 2026 as creation and last-modified date.
+- **Why it matters:** Practice only: this is the setup date. In general, last_modified shows when a table was rebuilt, not how recent its data is. Freshness is checked on the dates inside the data (Standard 1, timeliness).
+- **Evidence:** audit_qa.inv_tables.
+- **Next action:** Phase 1, step 2: list every column with its type.
+
