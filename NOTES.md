@@ -34,3 +34,26 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** At a real client this access level is what protects their data. Here my own discipline has to replace it.
 - **Evidence:** Role names differ by warehouse; see Platform notes in instructions_package_1. For this practice (BigQuery): BigQuery Data Viewer and BigQuery Job User on the project, BigQuery Data Editor on audit_qa only, BigQuery Resource Viewer for query history.
 - **Next action:** Use access_export.csv as the client's access record for Standard 5. Hold the simulated kickoff from CLIENT_BRIEF.md.
+
+### 2026-11-25 | Phase 0 | Setup
+- **What:** Kickoff held with the client (simulated from CLIENT_BRIEF.md).
+- **Client's pain, in their words:** "Our finance dashboard and our board pack show different monthly revenue, and our Series B investors start due diligence in six weeks. The freelancer who built our data setup left in the summer. We don't know which number is right, or what else is wrong."
+- **Deadline:** Due diligence starts around 2027-01-06. The audit report must be delivered by 2026-12-09.
+- **Access received:** Read access to the BigQuery project (raw, staging, intermediate, marts); write access to audit_qa only; the previous freelancer's repository; access_export.csv.
+- **Scope confirmed:**
+    - Warehouse: BigQuery, 27 tables (to confirm in Phase 1; limit 30)
+    - Data sources: billing system, CRM, product app, reference files
+    - Dashboards: Finance (marts.mart_finance_mrr_monthly), Board pack (marts.mart_board_kpis_monthly), Product (marts.mart_product_usage_monthly)
+- **10 key metrics, word for word:** MRR; ARR; Paying customers; New customers per month; Churned customers per month; Monthly churn rate; ARPA (average revenue per account); Net revenue (after refunds); Trial-to-paid conversion rate; Monthly active users.
+- **What the brief does NOT tell me:**
+    - How each of the 10 metrics is defined, and who owns each definition
+    - Which revenue number goes to the investors today, and by how much the two dashboards differ
+    - Which BI tool runs the dashboards (the old README says Looker)
+    - Who uses each dashboard, and how often
+    - When the data loads each night, and who notices if a load fails
+    - Who maintains the reference files (plans, exchange rates)
+    - Whether the previous freelancer left any documentation beyond the README, and whether they can be contacted
+    - Whether the company has a data protection contact or policy
+    - My contact person, and the date of the walkthrough
+- **Next action:** Phase 1, Map.
+
