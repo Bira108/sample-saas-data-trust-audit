@@ -28,3 +28,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Every query, finding and decision is recorded from the first step.
 - **Evidence:** Repository commit history.
 - **Next action:** Record the account roles, then hold the (simulated) kickoff from CLIENT_BRIEF.md.
+
+### 2026-11-25 | Phase 0 | Decision
+- **What:** In this practice my account is the project Owner. I will act as if I had only the audit access: read data and run queries everywhere, write only to audit_qa, and read query history and access settings.
+- **Why it matters:** At a real client this access level is what protects their data. Here my own discipline has to replace it.
+- **Evidence:** Role names differ by warehouse; see Platform notes in instructions_package_1. For this practice (BigQuery): BigQuery Data Viewer and BigQuery Job User on the project, BigQuery Data Editor on audit_qa only, BigQuery Resource Viewer for query history.
+- **Next action:** Use access_export.csv as the client's access record for Standard 5. Hold the simulated kickoff from CLIENT_BRIEF.md.
