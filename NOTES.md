@@ -62,3 +62,16 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The client is fictional, so the brief helps demo readers understand the starting point. With a real client, the brief stays private and only the kickoff summary in NOTES goes in the repo.
 - **Evidence:** docs/CLIENT_BRIEF.md; commit "Add fictional client brief for demo context".
 - **Next action:** Phase 1, Map.
+
+### 2026-11-25 | Phase 0 | Gap
+- **What:** The project-wide storage metadata view (region-eu.INFORMATION_SCHEMA.TABLE_STORAGE) is not switched on. Switching it on is a project setting, with about a day's delay. Owner (Legacy) alone did not give access; adding BigQuery Data Viewer, Job User and Resource Viewer did.
+- **Why it matters:** An audit must not change client settings. Access has to be tested at the start, before any planning.
+- **Evidence:** Error messages from Test A and Test B, 25 Nov 2026; IAM roles on the project.
+- **Next action:** Build the map from each dataset's own metadata (__TABLES__). Added an access test to Phase 0 of instructions_package_1.
+
+### 2026-11-25 | Map | Setup
+- **What:** Table inventory built: 27 tables (raw 10, staging 8, intermediate 4, marts 5), with rows, size and dates.
+- **Why it matters:** The map is the base for every check and for the data catalogue.
+- **Evidence:** sql/qa/00_inventory.sql; result table audit_qa.inv_tables.
+- **Next action:** Phase 1, step 2: list every column with its type.
+- 
