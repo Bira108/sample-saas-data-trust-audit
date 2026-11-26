@@ -81,3 +81,14 @@ Decisions, observations, gaps and questions, newest last.
 - **Evidence:** audit_qa.inv_tables.
 - **Next action:** Phase 1, step 2: list every column with its type.
 
+### 2026-11-26 | Map | Setup | Column inventory
+- **What:** Ran `sql/qa/01_columns.sql` (dataset-level `INFORMATION_SCHEMA.COLUMNS` for raw, staging, intermediate, marts). Saved to `audit_qa.inv_columns`: 219 columns.
+- **Why it matters:** Base list for the type checks (Standard 1) and the naming checks (Standard 4).
+- **Evidence:** `sql/qa/01_columns.sql`, table `audit_qa.inv_columns`.
+- **Next action:** Sanity-check the 219 against the table inventory.
+
+### 2026-11-26 | Map | Observation | No column is required
+- **What:** All 219 columns have `is_nullable = YES`. The warehouse enforces no required columns.
+- **Why it matters:** Completeness can't be judged from metadata. Not a finding yet: it becomes one only if key columns contain empty values and nothing else (such as tests) protects them.
+- **Evidence:** Count by `is_nullable` on `audit_qa.inv_columns`: YES 219, NO 0.
+- **Next action:** Standard 1: count empty values in key columns. Standard 2: check whether any tests protect them.
