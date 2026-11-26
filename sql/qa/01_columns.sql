@@ -29,3 +29,24 @@ FROM intermediate.INFORMATION_SCHEMA.COLUMNS
 UNION ALL
 SELECT table_schema, table_name, ordinal_position, column_name, data_type, is_nullable
 FROM marts.INFORMATION_SCHEMA.COLUMNS;
+
+-- Check 1: how many columns allow empty values (evidence for the nullability observation)
+
+SELECT
+  is_nullable,
+  COUNT(*) AS total_columns
+FROM audit_qa.inv_columns
+GROUP BY is_nullable;
+
+-- Check 2: every table in inv_tables has columns in inv_columns (no table shows 0)
+
+SELECT
+  t.dataset,
+  t.table_name,
+  COUNT(c.column_name) AS total_columns     -- counts matched columns; a table with no match shows 0
+FROM audit_qa.inv_tables AS t               -- start from the 27 tables we know exist
+LEFT JOIN audit_qa.inv_columns AS c         -- LEFT keeps every table, even one with no columns found
+  ON  c.dataset    = t.dataset
+  AND c.table_name = t.table_name
+GROUP BY t.dataset, t.table_name
+ORDER BY t.dataset, t.table_name;
