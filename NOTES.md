@@ -92,3 +92,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Completeness can't be judged from metadata. Not a finding yet: it becomes one only if key columns contain empty values and nothing else (such as tests) protects them.
 - **Evidence:** Count by `is_nullable` on `audit_qa.inv_columns`: YES 219, NO 0.
 - **Next action:** Standard 1: count empty values in key columns. Standard 2: check whether any tests protect them.
+
+### 2026-11-26 | Map | Observation | Table layers
+- **What:** 25 of 27 tables have a name prefix that matches their dataset. The other 2 (`ref_plans`, `ref_fx_rates`) are reference tables kept in raw (first noted 2026-11-19); now classified as layer "reference".
+- **Why it matters:** Consistent naming makes the setup easier to read for people and AI tools (Standard 4). Reference tables still need an owner and an update rule.
+- **Evidence:** `sql/qa/02_layers.sql`, table `audit_qa.inv_layers`.
+- **Next action:** Standard 2: check whether the reference tables are documented (who updates them, and how often).
