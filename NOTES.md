@@ -116,3 +116,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The revenue difference the client reported must start after `int_invoices_eur`. Suspects: two different revenue calculations, and the two extra tables the Board pack joins.
 - **Evidence:** `docs/lineage.md`.
 - **Next action:** Standard 3: compare one month of revenue at `int_invoices_eur`, `int_mrr_monthly` and both marts.
+
+### 2026-11-26 | Map | Observation | Tables nothing reads
+- **What:** Three tables are built or loaded but read by nothing: `ref_plans` (raw), `stg_refunds` (staging), `int_daily_active_users` (intermediate).
+- **Why it matters:** Either waste (storage, refresh time, maintenance) or a sign that a metric ignores data it should use. Related key metrics: #8 Net revenue (refunds), #10 Monthly active users, #7 ARPA (plan prices).
+- **Evidence:** `docs/lineage.md`, table `audit_qa.inv_lineage`.
+- **Next action:** Standard 3: check where refunds are subtracted, how active users are defined, and where plan prices come from.
