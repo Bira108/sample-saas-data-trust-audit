@@ -104,3 +104,15 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** An unused mart costs storage and refresh time, and nobody notices when it breaks. A mart used outside the dashboards needs to be known before anything changes.
 - **Evidence:** `sql/qa/03_dashboards.sql`, table `audit_qa.inv_dashboards`.
 - **Next action:** Ask the client who uses these two marts. Cost snapshot: check query history for who reads them.
+
+### 2026-11-26 | Map | Setup | Lineage
+- **What:** Lineage built from BigQuery query history: 26 table-to-table links and 3 dashboard links. Diagram in `docs/lineage.md`.
+- **Why it matters:** Shows where every dashboard number comes from. Base for Standard 3.
+- **Evidence:** `sql/qa/04_lineage.sql`, table `audit_qa.inv_lineage`, `docs/lineage.md`.
+- **Next action:** Check the diagram for tables with no arrows.
+
+### 2026-11-26 | Map | Observation | Finance and board paths split
+- **What:** The Finance dashboard and the Board pack share `int_invoices_eur`. After it, Finance goes through `int_mrr_monthly`. The Board pack reads `int_invoices_eur` directly and adds `int_customer_crm` and `stg_subscriptions`.
+- **Why it matters:** The revenue difference the client reported must start after `int_invoices_eur`. Suspects: two different revenue calculations, and the two extra tables the Board pack joins.
+- **Evidence:** `docs/lineage.md`.
+- **Next action:** Standard 3: compare one month of revenue at `int_invoices_eur`, `int_mrr_monthly` and both marts.
