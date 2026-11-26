@@ -98,3 +98,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Consistent naming makes the setup easier to read for people and AI tools (Standard 4). Reference tables still need an owner and an update rule.
 - **Evidence:** `sql/qa/02_layers.sql`, table `audit_qa.inv_layers`.
 - **Next action:** Standard 2: check whether the reference tables are documented (who updates them, and how often).
+
+### 2026-11-26 | Map | Question | Marts without a dashboard
+- **What:** 3 of 5 marts match the dashboards in the client brief (not verified in a BI tool). `mart_customer_360` and `mart_sales_pipeline` are read by no listed dashboard.
+- **Why it matters:** An unused mart costs storage and refresh time, and nobody notices when it breaks. A mart used outside the dashboards needs to be known before anything changes.
+- **Evidence:** `sql/qa/03_dashboards.sql`, table `audit_qa.inv_dashboards`.
+- **Next action:** Ask the client who uses these two marts. Cost snapshot: check query history for who reads them.
