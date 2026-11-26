@@ -17,6 +17,7 @@ SELECT
     WHEN STARTS_WITH(table_name, 'stg_')  THEN 'staging'
     WHEN STARTS_WITH(table_name, 'int_')  THEN 'intermediate'
     WHEN STARTS_WITH(table_name, 'mart_') THEN 'marts'
+    WHEN STARTS_WITH(table_name, 'ref_')  THEN 'reference'            -- lookup tables (plans, rates
     ELSE 'unknown'                                       -- no recognised prefix
   END AS layer_by_name,
   CASE                                                   -- does the name agree with the dataset?
@@ -24,6 +25,7 @@ SELECT
     WHEN STARTS_WITH(table_name, 'stg_')  AND dataset = 'staging'      THEN 'OK'
     WHEN STARTS_WITH(table_name, 'int_')  AND dataset = 'intermediate' THEN 'OK'
     WHEN STARTS_WITH(table_name, 'mart_') AND dataset = 'marts'        THEN 'OK'
+    WHEN STARTS_WITH(table_name, 'ref_')  AND dataset = 'raw'          THEN 'OK'
     ELSE 'CHECK'
   END AS layer_check
 FROM audit_qa.inv_tables;
