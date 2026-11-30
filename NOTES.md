@@ -128,3 +128,11 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The diagram comes straight from the evidence, with no hand-typing. Tested once against the hand-typed version: same 30 boxes, same 29 arrows.
 - **Evidence:** `sql/qa/05_lineage_mermaid.sql`, `docs/lineage.md`.
 - **Next action:** Phase 1, step 6: raw sources.
+
+### 2026-11-30 | Map | Setup | Raw sources
+- **What:** Recorded the source system of each raw table (Billing, CRM, Product app, Reference files) and compared source row counts with loaded rows. All 10 match (difference 0).
+- **Why it matters:** First link of the Reconciliation Chain (source → raw): no rows lost or added at load. Row counts alone don't prove the data is correct; Standard 1 checks the content.
+- **Evidence:** `sql/qa/06_sources.sql`, table `audit_qa.inv_sources`.
+- **Next action:** Phase 1 complete. Start Standard 1: Trust & Quality.
+
+
