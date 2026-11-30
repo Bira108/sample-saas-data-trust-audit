@@ -52,9 +52,11 @@ WITH counts AS (
     COUNT(*), COUNT(DISTINCT deal_id), COUNTIF(deal_id IS NULL)
   FROM raw.raw_crm_deals
 
-  UNION ALL
-  SELECT 'ref_plans', 'plan_id',
-    COUNT(*), COUNT(DISTINCT plan_id), COUNTIF(plan_id IS NULL)
+  UNION ALL                                               -- composite key: one row per plan per price period
+  SELECT 'ref_plans', 'plan_id + valid_from',
+    COUNT(*),
+    COUNT(DISTINCT CONCAT(plan_id, '|', CAST(valid_from AS STRING))),
+    COUNTIF(plan_id IS NULL OR valid_from IS NULL)
   FROM raw.ref_plans
 
   UNION ALL                                               -- composite key: date + currency glued into one text
