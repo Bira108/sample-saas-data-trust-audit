@@ -135,4 +135,15 @@ Decisions, observations, gaps and questions, newest last.
 - **Evidence:** `sql/qa/06_sources.sql`, table `audit_qa.inv_sources`.
 - **Next action:** Phase 1 complete. Start Standard 1: Trust & Quality.
 
+### 2026-11-30 | Trust & Quality | Observation | Duplicate events in raw
+- **What:** `raw_app_events` has 370,206 rows but 363,079 distinct `event_id`s: 7,127 events appear twice. In each pair every column is identical except `received_at` (minutes later): the same event delivered twice. No other raw table has duplicates.
+- **Why it matters:** Candidate finding. Every event-based number (product usage, active users, Product dashboard) may be inflated unless a later layer removes the copies.
+- **Evidence:** `sql/qa/07_uniqueness.sql` (main check, Checks 1 and 3), table `audit_qa.chk_uniqueness`.
+- **Next action:** Part B: check whether `stg_app_events` removes the duplicates.
+
+### 2026-11-30 | Trust & Quality | Decision | Key for ref_plans
+- **What:** The first check flagged 2 duplicate `plan_id`s. Diagnosis showed a price history (`valid_from` / `valid_to`, price change on 2026-03-01), not duplicates. Key corrected to `plan_id` + `valid_from`; check re-run: PASS.
+- **Why it matters:** A FAIL can come from a wrong test, not wrong data. Anyone using this table must pick the price valid on the date (the table is currently read by nothing).
+- **Evidence:** `sql/qa/07_uniqueness.sql` (Check 2, corrected key).
+- **Next action:** None for now.
 
