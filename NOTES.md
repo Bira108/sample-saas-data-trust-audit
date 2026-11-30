@@ -147,3 +147,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Evidence:** `sql/qa/07_uniqueness.sql` (Check 2, corrected key).
 - **Next action:** None for now.
 
+### 2026-11-30 | Trust & Quality | Observation | Duplicate events reach staging
+- **What:** Uniqueness check on the 8 staging tables (keys from `inv_columns`; the CRM key is `company_id` in staging, a normal rename of `hs_object_id`). 7 pass. `stg_app_events` fails with the same 7,127 duplicates as raw: staging does not remove them.
+- **Why it matters:** Candidate finding gets stronger. Every table built from `stg_app_events` inherits the duplicates: `int_daily_active_users`, `mart_customer_360`, `mart_product_usage_monthly` (Product dashboard).
+- **Evidence:** `sql/qa/08_uniqueness_staging.sql`, table `audit_qa.chk_uniqueness` (dataset = staging).
+- **Next action:** Standard 3: measure how much the duplicates change monthly active users and usage numbers.
+
