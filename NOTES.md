@@ -153,3 +153,8 @@ Decisions, observations, gaps and questions, newest last.
 - **Evidence:** `sql/qa/08_uniqueness_staging.sql`, table `audit_qa.chk_uniqueness` (dataset = staging).
 - **Next action:** Standard 3: measure how much the duplicates change monthly active users and usage numbers.
 
+### 2026-11-30 | Trust & Quality | Observation | 300 invoices lost raw to staging
+- **What:** `raw_billing_invoices` has 6,832 rows, `stg_invoices` 6,532: 300 invoices do not reach staging. All other raw → staging links match.
+- **Why it matters:** Invoices feed every revenue number. Either an intended filter (must be documented) or lost revenue (candidate finding).
+- **Evidence:** Row counts in `audit_qa.chk_uniqueness`, joined through `audit_qa.inv_lineage`.
+- **Next action:** Part B: list the 300 missing invoices, find what they have in common, read the staging SQL.
