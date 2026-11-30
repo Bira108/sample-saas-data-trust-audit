@@ -122,3 +122,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Either waste (storage, refresh time, maintenance) or a sign that a metric ignores data it should use. Related key metrics: #8 Net revenue (refunds), #10 Monthly active users, #7 ARPA (plan prices).
 - **Evidence:** `docs/lineage.md`, table `audit_qa.inv_lineage`.
 - **Next action:** Standard 3: check where refunds are subtracted, how active users are defined, and where plan prices come from.
+
+### 2026-11-30 | Map | Setup | Lineage diagram generated
+- **What:** Added `sql/qa/05_lineage_mermaid.sql`: writes the Mermaid diagram text from `inv_tables`, `inv_dashboards` and `inv_lineage` (70 lines). `docs/lineage.md` now uses its output.
+- **Why it matters:** The diagram comes straight from the evidence, with no hand-typing. Tested once against the hand-typed version: same 30 boxes, same 29 arrows.
+- **Evidence:** `sql/qa/05_lineage_mermaid.sql`, `docs/lineage.md`.
+- **Next action:** Phase 1, step 6: raw sources.
