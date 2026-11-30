@@ -75,3 +75,21 @@ SELECT
   total_rows - distinct_keys - null_keys AS duplicate_rows,   -- extra copies of a key
   IF(total_rows - distinct_keys - null_keys = 0, 'PASS', 'FAIL') AS result
 FROM counts;
+
+-- Check 1: are the duplicate events exact copies?
+SELECT
+  COUNT(*)                          AS total_rows,
+  COUNT(DISTINCT event_id)          AS distinct_keys,
+  COUNT(DISTINCT TO_JSON_STRING(e)) AS distinct_full_rows    -- the whole row turned into one text, so identical rows count once
+FROM raw.raw_app_events AS e;
+
+-- Check 2: the duplicated plans, every row of them
+SELECT *
+FROM raw.ref_plans
+WHERE plan_id IN (                                           -- only plan_ids that appear more than once
+  SELECT plan_id
+  FROM raw.ref_plans
+  GROUP BY plan_id
+  HAVING COUNT(*) > 1
+)
+ORDER BY plan_id;
