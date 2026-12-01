@@ -164,3 +164,10 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The raw → staging gap is a clean status filter, not lost data. It matches a sensible revenue rule, but it must be intended and documented.
 - **Evidence:** `sql/qa/09_chain_invoices.sql` (Checks 1–3).
 - **Next action:** Read the staging SQL and the previous freelancer's README: is the filter deliberate and written down?
+
+### 2026-12-01 | Trust & Quality | Observation | Invoice filter not documented
+- **What:** `stg_invoices` keeps only `status in ('paid', 'open')` (last line of the SQL). No comment explains it, and the README does not mention it. Written as an include-list, so any new status would also be dropped silently.
+- **Why it matters:** The data is correct, but the rule lives only in the code. Candidate finding for Standard 2 (Documentation). Suggested fix: a comment with the reason, plus a test that flags new statuses.
+- **Evidence:** `client_repo/models/staging/stg_invoices.sql`, `client_repo/README.md` (materials received at kickoff).
+- **Next action:** Standard 2: check BigQuery table descriptions; ask the client whether the rule is documented elsewhere.
+
