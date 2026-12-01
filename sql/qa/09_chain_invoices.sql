@@ -21,3 +21,14 @@ LEFT JOIN staging.stg_invoices AS s
 WHERE s.invoice_id IS NULL
 ORDER BY r.invoice_id
 LIMIT 20;
+
+-- Check 3: every status, split into "missing in staging" and "in staging"
+SELECT
+  r.status,
+  COUNTIF(s.invoice_id IS NULL)     AS missing_in_staging,   -- dropped on the way
+  COUNTIF(s.invoice_id IS NOT NULL) AS in_staging            -- arrived in staging
+FROM raw.raw_billing_invoices AS r
+LEFT JOIN staging.stg_invoices AS s
+  ON s.invoice_id = r.invoice_id
+GROUP BY r.status
+ORDER BY r.status;
