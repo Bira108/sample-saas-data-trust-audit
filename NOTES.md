@@ -158,3 +158,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Invoices feed every revenue number. Either an intended filter (must be documented) or lost revenue (candidate finding).
 - **Evidence:** Row counts in `audit_qa.chk_uniqueness`, joined through `audit_qa.inv_lineage`.
 - **Next action:** Part B: list the 300 missing invoices, find what they have in common, read the staging SQL.
+
+### 2026-12-01 | Trust & Quality | Observation | Invoice filter explained
+- **What:** The 300 invoices missing in staging are exactly all void (170) and uncollectible (130) invoices. No void or uncollectible invoice reaches staging; all paid (6,486) and open (46) do. Totals close: 300 + 6,532 = 6,832.
+- **Why it matters:** The raw → staging gap is a clean status filter, not lost data. It matches a sensible revenue rule, but it must be intended and documented.
+- **Evidence:** `sql/qa/09_chain_invoices.sql` (Checks 1–3).
+- **Next action:** Read the staging SQL and the previous freelancer's README: is the filter deliberate and written down?
