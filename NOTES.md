@@ -166,8 +166,8 @@ Decisions, observations, gaps and questions, newest last.
 - **Next action:** Read the staging SQL and the previous freelancer's README: is the filter deliberate and written down?
 
 ### 2026-12-01 | Trust & Quality | Observation | Invoice filter not documented
-- **What:** `stg_invoices` keeps only `status in ('paid', 'open')` (last line of the SQL). No comment explains it, and the README does not mention it. Written as an include-list, so any new status would also be dropped silently.
-- **Why it matters:** The data is correct, but the rule lives only in the code. Candidate finding for Standard 2 (Documentation). Suggested fix: a comment with the reason, plus a test that flags new statuses.
+- **What:** `stg_invoices` keeps only `status in ('paid', 'open')` (last line of the SQL). Not documented in the materials received (SQL comments, repository README). Written as an include-list, so any new status would also be dropped silently.
+- **Why it matters:** The data is correct, but the rule lives only in the code. Candidate finding for Standard 2 (Documentation). Suggested fix: "Add a comment to stg_invoices explaining why only paid and open invoices are kept, and add a test that flags any new invoice status, so it can't disappear silently."
 - **Evidence:** `client_repo/models/staging/stg_invoices.sql`, `client_repo/README.md` (materials received at kickoff).
 - **Next action:** Standard 2: check BigQuery table descriptions; ask the client whether the rule is documented elsewhere.
 
