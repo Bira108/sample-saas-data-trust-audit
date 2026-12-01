@@ -171,3 +171,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Evidence:** `client_repo/models/staging/stg_invoices.sql`, `client_repo/README.md` (materials received at kickoff).
 - **Next action:** Standard 2: check BigQuery table descriptions; ask the client whether the rule is documented elsewhere.
 
+### 2026-12-01 | Trust & Quality | Question | Churn dashboard reads a missing table
+- **What:** The previous freelancer's README lists 4 dashboards; the client brief lists 3. The extra one, "Churn dashboard", reads `mart_churn_monthly`, which does not exist in the four datasets (no table with "churn" in `audit_qa.inv_tables`).
+- **Why it matters:** Either the README is outdated, or a dashboard is broken. Churned customers (#5) and churn rate (#6) are key metrics: it is unclear where they are shown today.
+- **Evidence:** `client_repo/README.md`, quick look on `audit_qa.inv_tables` (no rows).
+- **Next action:** Ask the client: does the Churn dashboard still exist, and where do they see churn? Standard 3: find where churn is calculated.
+
