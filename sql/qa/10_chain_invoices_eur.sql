@@ -44,3 +44,13 @@ SELECT
 FROM intermediate.int_invoices_eur
 GROUP BY currency
 ORDER BY currency;
+
+-- Check 3: what happens to amount_eur when the rate is missing?
+SELECT
+  currency,
+  COUNTIF(rate_to_eur IS NULL)                         AS rate_missing,
+  COUNTIF(rate_to_eur IS NULL AND amount_eur IS NULL)  AS amount_eur_empty,          -- left empty
+  COUNTIF(rate_to_eur IS NULL AND amount_eur = amount) AS amount_eur_equals_original -- copied unchanged
+FROM intermediate.int_invoices_eur
+GROUP BY currency
+ORDER BY currency;
