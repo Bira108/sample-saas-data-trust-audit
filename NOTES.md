@@ -188,3 +188,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Candidate finding. Euro revenue is wrong for 759 invoices, and the errors partly cancel in the total, which hides them. Both Finance and Board numbers read this table. The README TODO "currency conversion for USD" suggests the conversion was known to be unfinished.
 - **Evidence:** `sql/qa/10_chain_invoices_eur.sql` (Checks 1–4). Estimate uses each currency's average known rate.
 - **Next action:** Find why rates are missing: which dates have no rate in `ref_fx_rates`?
+
+### 2026-12-03 | Trust & Quality | Observation | Missing rates: weekends, plus 30 weekdays
+- **What:** All 1,875 invoices dated Saturday or Sunday have no exchange rate: the rates table has business days only, and the lookup uses the exact invoice date. A further 30 weekday invoices also have no rate: a second cause, not yet found.
+- **Why it matters:** Explains most of the conversion error. Suggested fix: "For dates without a rate (weekends), use the last available rate before the invoice date, following the accounting team's rule. Never fall back to 1; add a test that fails when a non-euro invoice has no rate."
+- **Evidence:** `sql/qa/10_chain_invoices_eur.sql` (Check 5).
+- **Next action:** List the 30 weekday invoices without a rate: which dates and currencies? Ask the client which rate their accountant uses for weekends.
