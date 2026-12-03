@@ -54,3 +54,24 @@ SELECT
 FROM intermediate.int_invoices_eur
 GROUP BY currency
 ORDER BY currency;
+
+-- Check 4: estimated size of the error for invoices without a rate (GBP and USD)
+WITH avg_rate AS (                                         -- average known rate per currency
+  SELECT currency, AVG(rate_to_eur) AS avg_rate
+  FROM intermediate.int_invoices_eur
+  WHERE rate_to_eur IS NOT NULL
+  GROUP BY currency
+)
+SELECT
+  i.currency,
+  COUNT(*)                                       AS invoices_without_rate,
+  ROUND(SUM(i.amount_eur), 2)                    AS amount_eur_as_recorded,   -- converted at 1
+  ROUND(SUM(i.amount * a.avg_rate), 2)           AS amount_eur_estimated,     -- converted at the average rate
+  ROUND(SUM(i.amount_eur) - SUM(i.amount * a.avg_rate), 2) AS error_eur      -- + too high, - too low
+FROM intermediate.int_invoices_eur AS i
+JOIN avg_rate AS a
+  ON a.currency = i.currency
+WHERE i.rate_to_eur IS NULL
+  AND i.currency != 'EUR'                                  -- EUR is correct at rate 1
+GROUP BY i.currency
+ORDER BY i.currency;
