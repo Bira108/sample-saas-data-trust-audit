@@ -177,3 +177,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Evidence:** `client_repo/README.md`, quick look on `audit_qa.inv_tables` (no rows).
 - **Next action:** Ask the client: does the Churn dashboard still exist, and where do they see churn? Standard 3: find where churn is calculated.
 
+### 2026-12-03 | Trust & Quality | Observation | Invoice amounts and dates intact raw to staging
+- **What:** For the 6,532 invoices in staging, amounts match raw in all three currencies after the cents conversion (difference 0.00 in EUR, GBP, USD), and every period start and end date in raw is still filled in staging.
+- **Why it matters:** The raw → staging link is complete: row counts match for all 8 tables, the only gap is the explained status filter, and invoice values arrive unchanged.
+- **Evidence:** `sql/qa/09_chain_invoices.sql` (Check 4).
+- **Next action:** Part B, link 2: staging → intermediate.
+
