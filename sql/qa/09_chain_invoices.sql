@@ -32,3 +32,20 @@ LEFT JOIN staging.stg_invoices AS s
   ON s.invoice_id = r.invoice_id
 GROUP BY r.status
 ORDER BY r.status;
+
+-- Check 4: do the invoices that reached staging keep their amounts and dates?
+SELECT
+  r.currency,                                                   -- totals per group: one row per currency
+  COUNT(*)                                       AS invoices,
+  ROUND(SUM(r.amount_due) / 100, 2)              AS raw_amount,        -- raw is in cents
+  ROUND(SUM(s.amount), 2)                        AS staging_amount,    -- staging is in units
+  ROUND(SUM(s.amount) - SUM(r.amount_due) / 100, 2) AS amount_difference,
+  COUNTIF(r.period_start IS NOT NULL)            AS raw_period_start_filled,
+  COUNTIF(s.period_start IS NOT NULL)            AS stg_period_start_filled,
+  COUNTIF(r.period_end   IS NOT NULL)            AS raw_period_end_filled,
+  COUNTIF(s.period_end   IS NOT NULL)            AS stg_period_end_filled
+FROM raw.raw_billing_invoices AS r
+JOIN staging.stg_invoices AS s                                  -- only invoices that reached staging
+  ON s.invoice_id = r.invoice_id
+GROUP BY r.currency
+ORDER BY r.currency;
