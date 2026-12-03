@@ -85,3 +85,26 @@ SELECT
 FROM intermediate.int_invoices_eur
 GROUP BY day_number, weekday
 ORDER BY day_number;
+
+-- Check 6: the weekday invoices without a rate, by date and currency
+SELECT
+  invoice_date,
+  FORMAT_DATE('%A', invoice_date) AS weekday,
+  currency,
+  COUNT(*)                        AS invoices_without_rate
+FROM intermediate.int_invoices_eur
+WHERE rate_to_eur IS NULL
+  AND EXTRACT(DAYOFWEEK FROM invoice_date) BETWEEN 2 AND 6   -- Monday (2) to Friday (6)
+GROUP BY invoice_date, weekday, currency
+ORDER BY invoice_date, currency;
+
+-- Check 7: does the rates table have GBP and USD rates in the gap period?
+SELECT
+  currency,
+  COUNT(*)       AS rate_days,          -- business days with a rate
+  MIN(rate_date) AS first_date,
+  MAX(rate_date) AS last_date
+FROM raw.ref_fx_rates
+WHERE rate_date BETWEEN '2026-06-08' AND '2026-06-26'   -- the three weeks
+GROUP BY currency
+ORDER BY currency;
