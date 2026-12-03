@@ -194,3 +194,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Explains most of the conversion error. Suggested fix: "For dates without a rate (weekends), use the last available rate before the invoice date, following the accounting team's rule. Never fall back to 1; add a test that fails when a non-euro invoice has no rate."
 - **Evidence:** `sql/qa/10_chain_invoices_eur.sql` (Check 5).
 - **Next action:** List the 30 weekday invoices without a rate: which dates and currencies? Ask the client which rate their accountant uses for weekends.
+
+### 2026-12-03 | Trust & Quality | Observation | GBP rates missing 8-26 June 2026
+- **What:** The 30 weekday invoices without a rate are all GBP, dated 8-26 June 2026. In that period `ref_fx_rates` has 15 days of EUR and 15 of USD rates, but none for GBP: the gap is in the rates table, not in the lookup.
+- **Why it matters:** Second cause of the conversion error. The data shows what is missing, not why (rates provider, loading tool or a manual file).
+- **Evidence:** `sql/qa/10_chain_invoices_eur.sql` (Checks 6 and 7).
+- **Next action:** Ask the client why GBP rates stopped for three weeks and whether anyone noticed. Suggested fix adds: a check that every currency has a rate for every business day.
