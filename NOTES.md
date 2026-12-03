@@ -183,3 +183,8 @@ Decisions, observations, gaps and questions, newest last.
 - **Evidence:** `sql/qa/09_chain_invoices.sql` (Check 4).
 - **Next action:** Part B, link 2: staging → intermediate.
 
+### 2026-12-03 | Trust & Quality | Observation | Missing exchange rates convert at 1
+- **What:** In `int_invoices_eur`, 1,905 invoices have no exchange rate (EUR 1,146, GBP 309, USD 450). When no rate is found, `amount_eur` = the original amount (rate treated as 1). Correct for EUR; wrong for GBP and USD. Estimated error at average rates: GBP −€19,479 (too low), USD +€22,447 (too high); net about +€3,000, gross about €42,000.
+- **Why it matters:** Candidate finding. Euro revenue is wrong for 759 invoices, and the errors partly cancel in the total, which hides them. Both Finance and Board numbers read this table. The README TODO "currency conversion for USD" suggests the conversion was known to be unfinished.
+- **Evidence:** `sql/qa/10_chain_invoices_eur.sql` (Checks 1–4). Estimate uses each currency's average known rate.
+- **Next action:** Find why rates are missing: which dates have no rate in `ref_fx_rates`?
