@@ -75,3 +75,13 @@ WHERE i.rate_to_eur IS NULL
   AND i.currency != 'EUR'                                  -- EUR is correct at rate 1
 GROUP BY i.currency
 ORDER BY i.currency;
+
+-- Check 5: on which weekdays do invoices miss a rate?
+SELECT
+  EXTRACT(DAYOFWEEK FROM invoice_date) AS day_number,   -- 1 = Sunday ... 7 = Saturday
+  FORMAT_DATE('%A', invoice_date)      AS weekday,      -- the day's name
+  COUNT(*)                             AS invoices,
+  COUNTIF(rate_to_eur IS NULL)         AS without_rate
+FROM intermediate.int_invoices_eur
+GROUP BY day_number, weekday
+ORDER BY day_number;
