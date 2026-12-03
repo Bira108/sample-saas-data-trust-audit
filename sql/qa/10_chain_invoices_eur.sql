@@ -1,0 +1,46 @@
+-- Project:     sample-saas-data-trust-audit
+-- Layer:       qa (Standard 1, Trust & Quality, Part B)
+-- Query:       10_chain_invoices_eur.sql
+-- Purpose:     Reconciliation Chain, staging -> intermediate for invoices: same invoices
+--              and amounts per currency, then a plausibility check of the conversion to EUR.
+-- Source:      staging.stg_invoices, intermediate.int_invoices_eur
+-- Destination: none (results reviewed and recorded in NOTES)
+
+-- Check 1: same invoices and original amounts, per currency
+WITH stg AS (
+  SELECT currency, COUNT(*) AS invoices, ROUND(SUM(amount), 2) AS amount
+  FROM staging.stg_invoices
+  GROUP BY currency
+),
+intm AS (                                                   -- "intm", because INT is a reserved word
+  SELECT currency, COUNT(*) AS invoices,
+         COUNT(DISTINCT invoice_id) AS distinct_invoices,   -- a join can create copies: check
+         ROUND(SUM(amount), 2) AS amount
+  FROM intermediate.int_invoices_eur
+  GROUP BY currency
+)
+SELECT
+  COALESCE(s.currency, i.currency) AS currency,
+  s.invoices            AS stg_invoices,
+  i.invoices            AS int_invoices,
+  i.distinct_invoices   AS int_distinct_invoices,
+  s.amount              AS stg_amount,
+  i.amount              AS int_amount,
+  ROUND(i.amount - s.amount, 2) AS amount_difference
+FROM stg AS s
+FULL OUTER JOIN intm AS i                                   -- keeps a currency found on only one side
+  ON i.currency = s.currency
+ORDER BY currency;
+
+-- Check 2: is the conversion plausible? One row per currency
+SELECT
+  currency,
+  COUNT(*)                       AS invoices,
+  COUNTIF(rate_to_eur IS NULL)   AS rate_missing,
+  COUNTIF(rate_to_eur = 1)       AS rate_exactly_1,
+  ROUND(MIN(rate_to_eur), 4)     AS min_rate,
+  ROUND(MAX(rate_to_eur), 4)     AS max_rate,
+  ROUND(SUM(amount_eur), 2)      AS amount_eur
+FROM intermediate.int_invoices_eur
+GROUP BY currency
+ORDER BY currency;
