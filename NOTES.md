@@ -206,3 +206,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Candidate finding. The table feeds the Board pack and `mart_customer_360`: any revenue or customer count through it may double-count these 77 customers. Suggested fix: "Match customers to the CRM on a unique key (for example a CRM company ID stored in billing), or decide which company counts for a shared domain; add a uniqueness test on customer_id."
 - **Evidence:** `sql/qa/11_uniqueness_intermediate.sql` (main check, Checks 1-3); `client_repo/models/intermediate/int_customer_crm.sql`.
 - **Next action:** Link 3: check whether the Board pack's revenue double-counts these customers. Then diagnose the 86 duplicates in `int_mrr_monthly`.
+
+### 2026-12-05 | Trust & Quality | Question | MRR in months with a plan change
+- **What:** `int_mrr_monthly` has 86 subscription-months with two rows: the customer upgraded during the month (for example team_m and business_m), and both plans get MRR. Key corrected to `month_start` + `subscription_id` + `plan_id`: no duplicates (10,705 rows, 10,705 keys).
+- **Why it matters:** Not a copying error, but a metric definition question: in an upgrade month, MRR currently adds the old plan and the partial upgrade charge. Common SaaS practice counts only the recurring price at month end and treats partial charges as one-time. Finance and Board may follow different rules.
+- **Evidence:** `sql/qa/11_uniqueness_intermediate.sql` (Checks 4 and 5).
+- **Next action:** Ask the client which MRR rule they want for upgrade months. Standard 3: compare how Finance and Board treat these months.
