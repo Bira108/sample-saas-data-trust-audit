@@ -1,0 +1,29 @@
+-- Project:     sample-saas-data-trust-audit
+-- Layer:       qa (Standard 1, Trust & Quality, Part B)
+-- Query:       12_chain_dau.sql
+-- Purpose:     Reconciliation Chain, staging -> intermediate for daily active users:
+--              recompute DAU from staging events and compare day by day.
+-- Source:      staging.stg_app_events, intermediate.int_daily_active_users
+-- Destination: none (results reviewed and recorded in NOTES)
+
+-- Check 1: recomputed DAU vs the table, plus the date range
+WITH recomputed AS (
+  SELECT
+    event_date,
+    COUNT(DISTINCT user_id) AS dau_recomputed           -- different users per day
+  FROM staging.stg_app_events
+  GROUP BY event_date
+)
+SELECT
+  COUNT(*)                                          AS days_compared,
+  COUNTIF(d.event_date IS NULL)                     AS days_missing_in_int,
+  COUNTIF(r.event_date IS NULL)                     AS days_missing_in_staging,
+  COUNTIF(d.dau != r.dau_recomputed)                AS days_different,
+  MIN(COALESCE(d.event_date, r.event_date))         AS first_day,
+  MAX(COALESCE(d.event_date, r.event_date))         AS last_day,
+  DATE_DIFF(MAX(COALESCE(d.event_date, r.event_date)),
+            MIN(COALESCE(d.event_date, r.event_date)), DAY) + 1 AS calendar_days   -- days from first to last
+FROM intermediate.int_daily_active_users AS d
+FULL OUTER JOIN recomputed AS r                         -- keeps days found on only one side
+  ON r.event_date = d.event_date;
+
