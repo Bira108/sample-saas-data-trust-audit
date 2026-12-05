@@ -78,3 +78,16 @@ WHERE email_domain IN (
   GROUP BY domain
   HAVING COUNT(*) > 1
 );
+
+-- Check 4: three duplicated month + subscription pairs in int_mrr_monthly, every row
+WITH dup_keys AS (
+  SELECT month_start, subscription_id
+  FROM intermediate.int_mrr_monthly
+  GROUP BY month_start, subscription_id
+  HAVING COUNT(*) > 1                    -- same subscription, same month, more than one row
+  LIMIT 3
+)
+SELECT m.*
+FROM intermediate.int_mrr_monthly AS m
+JOIN dup_keys USING (month_start, subscription_id)
+ORDER BY m.subscription_id, m.month_start;
