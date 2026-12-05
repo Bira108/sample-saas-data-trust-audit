@@ -24,11 +24,11 @@ WITH counts AS (
   SELECT 'int_invoices_eur', 'invoice_id',
     COUNT(*), COUNT(DISTINCT invoice_id), COUNTIF(invoice_id IS NULL)
   FROM intermediate.int_invoices_eur
-  UNION ALL                                               -- composite key: month + subscription
-  SELECT 'int_mrr_monthly', 'month_start + subscription_id',
+  UNION ALL                                               -- composite key: month + subscription + plan
+  SELECT 'int_mrr_monthly', 'month_start + subscription_id + plan_id',
     COUNT(*),
-    COUNT(DISTINCT CONCAT(CAST(month_start AS STRING), '|', subscription_id)),
-    COUNTIF(month_start IS NULL OR subscription_id IS NULL)
+    COUNT(DISTINCT CONCAT(CAST(month_start AS STRING), '|', subscription_id, '|', plan_id)),
+    COUNTIF(month_start IS NULL OR subscription_id IS NULL OR plan_id IS NULL)
   FROM intermediate.int_mrr_monthly
 )
 
