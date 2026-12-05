@@ -1,0 +1,44 @@
+-- Project:     sample-saas-data-trust-audit
+-- Layer:       qa (Standard 1, Trust & Quality, Part A)
+-- Query:       11_uniqueness_intermediate.sql
+-- Purpose:     Same duplicate check as 07/08, for the 4 intermediate tables. Adds its
+--              rows to audit_qa.chk_uniqueness (re-runnable: old rows deleted first).
+-- Source:      intermediate (all 4 tables); keys chosen from audit_qa.inv_columns
+-- Destination: audit_qa.chk_uniqueness
+
+DELETE FROM audit_qa.chk_uniqueness                       -- remove old intermediate results
+WHERE dataset = 'intermediate';
+
+INSERT INTO audit_qa.chk_uniqueness
+  (dataset, table_name, key_columns, total_rows, distinct_keys, null_keys, duplicate_rows, result)
+
+WITH counts AS (
+  SELECT 'int_customer_crm' AS table_name, 'customer_id' AS key_columns,
+    COUNT(*) AS total_rows, COUNT(DISTINCT customer_id) AS distinct_keys, COUNTIF(customer_id IS NULL) AS null_keys
+  FROM intermediate.int_customer_crm
+  UNION ALL
+  SELECT 'int_daily_active_users', 'event_date',
+    COUNT(*), COUNT(DISTINCT event_date), COUNTIF(event_date IS NULL)
+  FROM intermediate.int_daily_active_users
+  UNION ALL
+  SELECT 'int_invoices_eur', 'invoice_id',
+    COUNT(*), COUNT(DISTINCT invoice_id), COUNTIF(invoice_id IS NULL)
+  FROM intermediate.int_invoices_eur
+  UNION ALL                                               -- composite key: month + subscription
+  SELECT 'int_mrr_monthly', 'month_start + subscription_id',
+    COUNT(*),
+    COUNT(DISTINCT CONCAT(CAST(month_start AS STRING), '|', subscription_id)),
+    COUNTIF(month_start IS NULL OR subscription_id IS NULL)
+  FROM intermediate.int_mrr_monthly
+)
+
+SELECT
+  'intermediate',
+  table_name,
+  key_columns,
+  total_rows,
+  distinct_keys,
+  null_keys,
+  total_rows - distinct_keys - null_keys,                 -- extra copies of a key
+  IF(total_rows - distinct_keys - null_keys = 0, 'PASS', 'FAIL')
+FROM counts;
