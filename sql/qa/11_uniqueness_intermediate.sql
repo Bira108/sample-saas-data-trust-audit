@@ -91,3 +91,9 @@ SELECT m.*
 FROM intermediate.int_mrr_monthly AS m
 JOIN dup_keys USING (month_start, subscription_id)
 ORDER BY m.subscription_id, m.month_start;
+
+-- Check 5: with plan in the key, are there still duplicates? (0 = all 86 are plan changes)
+SELECT
+  COUNT(*) AS total_rows,
+  COUNT(DISTINCT CONCAT(CAST(month_start AS STRING), '|', subscription_id, '|', plan_id)) AS distinct_keys
+FROM intermediate.int_mrr_monthly;
