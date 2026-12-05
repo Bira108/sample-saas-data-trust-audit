@@ -200,3 +200,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Second cause of the conversion error. The data shows what is missing, not why (rates provider, loading tool or a manual file).
 - **Evidence:** `sql/qa/10_chain_invoices_eur.sql` (Checks 6 and 7).
 - **Next action:** Ask the client why GBP rates stopped for three weeks and whether anyone noticed. Suggested fix adds: a check that every currency has a rate for every business day.
+
+### 2026-12-05 | Trust & Quality | Observation | Customer fan-out from shared CRM domains
+- **What:** `int_customer_crm` has 2,077 rows for 2,000 customers: 77 extra rows. The join matches customers to CRM companies on `email_domain` = `domain`. 82 CRM domains belong to two companies each (164 companies); 77 billing customers use one of them, so each gets two rows.
+- **Why it matters:** Candidate finding. The table feeds the Board pack and `mart_customer_360`: any revenue or customer count through it may double-count these 77 customers. Suggested fix: "Match customers to the CRM on a unique key (for example a CRM company ID stored in billing), or decide which company counts for a shared domain; add a uniqueness test on customer_id."
+- **Evidence:** `sql/qa/11_uniqueness_intermediate.sql` (main check, Checks 1-3); `client_repo/models/intermediate/int_customer_crm.sql`.
+- **Next action:** Link 3: check whether the Board pack's revenue double-counts these customers. Then diagnose the 86 duplicates in `int_mrr_monthly`.
