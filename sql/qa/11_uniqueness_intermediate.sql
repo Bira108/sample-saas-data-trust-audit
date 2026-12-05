@@ -56,3 +56,14 @@ FROM intermediate.int_customer_crm AS c
 JOIN dup_ids USING (customer_id)
 ORDER BY c.customer_id;
 
+-- Check 2: CRM domains shared by more than one company (cause of the fan-out)
+SELECT
+  COUNT(*)       AS shared_domains,          -- domains that appear more than once
+  SUM(companies) AS companies_involved       -- CRM companies behind those domains
+FROM (
+  SELECT domain, COUNT(*) AS companies
+  FROM staging.stg_crm_companies
+  WHERE domain IS NOT NULL
+  GROUP BY domain
+  HAVING COUNT(*) > 1
+);
