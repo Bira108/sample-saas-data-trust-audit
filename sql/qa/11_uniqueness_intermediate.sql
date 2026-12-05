@@ -42,3 +42,17 @@ SELECT
   total_rows - distinct_keys - null_keys,                 -- extra copies of a key
   IF(total_rows - distinct_keys - null_keys = 0, 'PASS', 'FAIL')
 FROM counts;
+
+-- Check 1: three duplicated customers in int_customer_crm, every row
+WITH dup_ids AS (
+  SELECT customer_id
+  FROM intermediate.int_customer_crm
+  GROUP BY customer_id
+  HAVING COUNT(*) > 1                    -- customers that appear more than once
+  LIMIT 3                                -- three examples are enough to see the pattern
+)
+SELECT c.*
+FROM intermediate.int_customer_crm AS c
+JOIN dup_ids USING (customer_id)
+ORDER BY c.customer_id;
+
