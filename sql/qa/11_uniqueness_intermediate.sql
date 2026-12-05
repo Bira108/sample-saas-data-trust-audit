@@ -67,3 +67,14 @@ FROM (
   GROUP BY domain
   HAVING COUNT(*) > 1
 );
+
+-- Check 3: billing customers whose domain is shared in the CRM (should be 77)
+SELECT COUNT(*) AS customers_on_shared_domain
+FROM staging.stg_customers
+WHERE email_domain IN (
+  SELECT domain
+  FROM staging.stg_crm_companies
+  WHERE domain IS NOT NULL
+  GROUP BY domain
+  HAVING COUNT(*) > 1
+);
