@@ -48,3 +48,24 @@ FROM marts.mart_board_kpis_monthly AS b
 JOIN invoiced AS i
   ON i.mth = b.mth
 ORDER BY b.mth;
+
+-- Check 3: does spreading keep every euro? (difference should be 0)
+SELECT
+  ROUND((SELECT SUM(amount_eur) FROM intermediate.int_invoices_eur), 2)  AS invoiced_eur,
+  ROUND((SELECT SUM(mrr_eur)    FROM intermediate.int_mrr_monthly), 2)   AS spread_eur,
+  ROUND((SELECT SUM(mrr_eur)    FROM intermediate.int_mrr_monthly)
+      - (SELECT SUM(amount_eur) FROM intermediate.int_invoices_eur), 2)  AS difference;
+
+-- Check 4: invoices for which the code's month list is empty (they vanish from MRR)
+SELECT
+  billing_reason,
+  COUNT(*)                  AS invoices_lost,
+  ROUND(SUM(amount_eur), 2) AS amount_lost_eur
+FROM intermediate.int_invoices_eur
+WHERE ARRAY_LENGTH(
+        GENERATE_DATE_ARRAY(                                   -- the exact month list from int_mrr_monthly
+          DATE_TRUNC(period_start, MONTH),
+          DATE_SUB(DATE_TRUNC(period_end, MONTH), INTERVAL 1 MONTH),
+          INTERVAL 1 MONTH)
+      ) = 0                                                    -- empty list = no rows = lost
+GROUP BY billing_reason;
