@@ -27,3 +27,13 @@ FROM intermediate.int_daily_active_users AS d
 FULL OUTER JOIN recomputed AS r                         -- keeps days found on only one side
   ON r.event_date = d.event_date;
 
+  -- Check 2: calendar days with no events at all
+SELECT day
+FROM UNNEST(GENERATE_DATE_ARRAY('2024-11-22', '2026-11-14')) AS day   -- every day from first to last
+WHERE day NOT IN (
+  SELECT DISTINCT event_date
+  FROM staging.stg_app_events
+  WHERE event_date IS NOT NULL                                         -- an empty date would break NOT IN
+)
+ORDER BY day;
+
