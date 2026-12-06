@@ -37,3 +37,14 @@ WHERE day NOT IN (
 )
 ORDER BY day;
 
+-- Check 3: daily activity around both gaps (missing days simply don't appear)
+SELECT
+  event_date,
+  COUNT(*)                AS events,
+  COUNT(DISTINCT user_id) AS users
+FROM staging.stg_app_events
+WHERE event_date BETWEEN '2024-11-20' AND '2024-12-03'    -- around the first gap
+   OR event_date BETWEEN '2026-10-15' AND '2026-10-28'    -- around the October gap
+GROUP BY event_date
+ORDER BY event_date;
+
