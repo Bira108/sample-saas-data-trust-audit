@@ -212,3 +212,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Not a copying error, but a metric definition question: in an upgrade month, MRR currently adds the old plan and the partial upgrade charge. Common SaaS practice counts only the recurring price at month end and treats partial charges as one-time. Finance and Board may follow different rules.
 - **Evidence:** `sql/qa/11_uniqueness_intermediate.sql` (Checks 4 and 5).
 - **Next action:** Ask the client which MRR rule they want for upgrade months. Standard 3: compare how Finance and Board treat these months.
+
+### 2026-12-06 | Trust & Quality | Observation | Days without events
+- **What:** `int_daily_active_users` matches a recount from `stg_app_events` on every day (it counts distinct users, so duplicate events do not affect it). But 10 of 723 calendar days have no events at all: 23-29 Nov 2024 (except the 25th, first week of data) and 20-23 Oct 2026 (four days in a row).
+- **Why it matters:** The first group is plausibly real (launch period). The October 2026 gap most likely is missing data: candidate finding affecting monthly active users (#10) and the Product dashboard.
+- **Evidence:** `sql/qa/12_chain_dau.sql` (Checks 1 and 2).
+- **Next action:** Compare daily event counts around both gaps; ask the client whether the loading tool failed on 20-23 Oct 2026.
