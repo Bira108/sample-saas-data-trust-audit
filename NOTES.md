@@ -248,3 +248,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Candidate finding. The same kind of charge counts or vanishes depending on the calendar alone, so Finance MRR follows no consistent rule for plan changes. Connects to the open MRR definition question. Suggested fix: "Decide whether plan-change charges belong in MRR; then apply the rule to all of them, and add a check that spread totals equal invoiced totals."
 - **Evidence:** `sql/qa/13_chain_marts.sql` (Checks 3 and 4); `client_repo/models/intermediate/int_mrr_monthly.sql`.
 - **Next action:** Read `mart_finance_mrr_monthly.sql` (how paying customers are counted).
+
+### 2026-12-07 | Trust & Quality | Observation | Finance MRR depends on the run date
+- **What:** `mart_finance_mrr_monthly` keeps months up to `current_date()`. `int_mrr_monthly` already holds annual plans spread into future months: Dec 2026 €83,581 falling to Oct 2027 €2,451, with no monthly plans. November 2026 (€217,700) is a half month (snapshot 15 Nov); October was €336,000.
+- **Why it matters:** Candidate finding. The current month always looks incomplete, and if loads stop or the table is rebuilt late, the dashboard shows a false collapse (December: about -75%). Results also change by the day the table is rebuilt. Suggested fix: "Report only completed months (or mark the current month as partial), and base the cut-off on the last loaded data date, not today's date."
+- **Evidence:** `sql/qa/13_chain_marts.sql` (Check 5); `client_repo/models/marts/mart_finance_mrr_monthly.sql`.
+- **Next action:** Finish link 3 with the remaining marts (Product, customer_360, sales pipeline).
