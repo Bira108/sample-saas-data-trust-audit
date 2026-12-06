@@ -218,3 +218,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The first group is plausibly real (launch period). The October 2026 gap most likely is missing data: candidate finding affecting monthly active users (#10) and the Product dashboard.
 - **Evidence:** `sql/qa/12_chain_dau.sql` (Checks 1 and 2).
 - **Next action:** Compare daily event counts around both gaps; ask the client whether the loading tool failed on 20-23 Oct 2026.
+
+### 2026-12-06 | Trust & Quality | Observation | Events missing 20-23 Oct 2026
+- **What:** Around the October gap, activity is normal: about 770-830 users and 1,150-1,280 events per day on 15-19 and 24-28 Oct 2026, then zero on 20-23 Oct. The November 2024 gap is real: only 1-2 users per day in the launch week.
+- **Why it matters:** Candidate finding: four days of product data are missing. October 2026 event counts are too low, and monthly active users (#10) and the Product dashboard may be understated. The data shows what is missing, not why.
+- **Evidence:** `sql/qa/12_chain_dau.sql` (Check 3).
+- **Next action:** Ask the client whether the loading tool failed on 20-23 Oct 2026 and whether the source can resend those days. Standard 3: measure the effect on monthly active users.
