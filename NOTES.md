@@ -224,3 +224,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Candidate finding: four days of product data are missing. October 2026 event counts are too low, and monthly active users (#10) and the Product dashboard may be understated. The data shows what is missing, not why.
 - **Evidence:** `sql/qa/12_chain_dau.sql` (Check 3).
 - **Next action:** Ask the client whether the loading tool failed on 20-23 Oct 2026 and whether the source can resend those days. Standard 3: measure the effect on monthly active users.
+
+### 2026-12-06 | Trust & Quality | Observation | Finance vs Board: first comparison
+- **What:** Month by month, Board `rev_tot` is higher than Finance `mrr_eur` in 23 of 24 months, by amounts that jump (€277 in Jun 2025, €84,118 in Aug 2025). Board `cust_n` (5-75) does not match Finance paying customers (9-828). November 2026 is a half month (snapshot 15 Nov) and drops in both.
+- **Why it matters:** Hypothesis: the marts answer different questions. Finance spreads annual plans as MRR; Board seems to count revenue in the month invoiced, giving spikes. `cust_n` looks like new customers, not paying customers: the unclear names misled the comparison itself (Standard 4). Dashboards show the unfinished month without a warning.
+- **Evidence:** `sql/qa/13_chain_marts.sql` (Check 1).
+- **Next action:** Read the SQL of `mart_board_kpis_monthly` to confirm what `rev_tot` and `cust_n` mean; compare `cust_cum` with Finance paying customers.
