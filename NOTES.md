@@ -243,3 +243,8 @@ Decisions, observations, gaps and questions, newest last.
 - **Evidence:** `client_repo/models/marts/mart_board_kpis_monthly.sql`; `sql/qa/13_chain_marts.sql` (Check 1).
 - **Next action:** Read the Finance SQL (`int_mrr_monthly`, `mart_finance_mrr_monthly`); ask the client what the board should see: MRR or invoiced revenue, and which customer count.
 
+### 2026-12-06 | Trust & Quality | Observation | Same-month plan-change invoices vanish from MRR
+- **What:** Spreading invoices into months loses €5,588.91 (invoiced €3,901,756.58, spread €3,896,167.67). The cause: 73 `subscription_update` invoices whose period starts and ends in the same month get an empty month list in `int_mrr_monthly` and produce no rows. Plan-change invoices that cross a month boundary are kept.
+- **Why it matters:** Candidate finding. The same kind of charge counts or vanishes depending on the calendar alone, so Finance MRR follows no consistent rule for plan changes. Connects to the open MRR definition question. Suggested fix: "Decide whether plan-change charges belong in MRR; then apply the rule to all of them, and add a check that spread totals equal invoiced totals."
+- **Evidence:** `sql/qa/13_chain_marts.sql` (Checks 3 and 4); `client_repo/models/intermediate/int_mrr_monthly.sql`.
+- **Next action:** Read `mart_finance_mrr_monthly.sql` (how paying customers are counted).
