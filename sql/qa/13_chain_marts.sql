@@ -69,3 +69,13 @@ WHERE ARRAY_LENGTH(
           INTERVAL 1 MONTH)
       ) = 0                                                    -- empty list = no rows = lost
 GROUP BY billing_reason;
+
+-- Check 5: MRR already spread into months after the snapshot (would appear as time passes)
+SELECT
+  month_start,
+  ROUND(SUM(mrr_eur), 2)       AS mrr_eur,
+  COUNT(DISTINCT customer_id)  AS customers
+FROM intermediate.int_mrr_monthly
+WHERE month_start >= '2026-11-01'           -- the snapshot month and after
+GROUP BY month_start
+ORDER BY month_start;
