@@ -230,3 +230,16 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Hypothesis: the marts answer different questions. Finance spreads annual plans as MRR; Board seems to count revenue in the month invoiced, giving spikes. `cust_n` looks like new customers, not paying customers: the unclear names misled the comparison itself (Standard 4). Dashboards show the unfinished month without a warning.
 - **Evidence:** `sql/qa/13_chain_marts.sql` (Check 1).
 - **Next action:** Read the SQL of `mart_board_kpis_monthly` to confirm what `rev_tot` and `cust_n` mean; compare `cust_cum` with Finance paying customers.
+
+### 2026-12-06 | Trust & Quality | Observation | Board revenue double-counts 77 customers
+- **What:** `mart_board_kpis_monthly` joins invoices to `int_customer_crm` but uses none of its columns. The join doubles every invoice of the 77 fan-out customers. Measured: Board revenue minus invoices counted once equals exactly the invoices of those 77 customers in all 24 months (unexplained 0.00). About €157,800 counted twice in total; the largest month is June 2026 (€25,567).
+- **Why it matters:** Candidate critical finding (red): an overstated revenue number reaches the board and, in six weeks, the investors. Suggested fix: "Remove the unused join to int_customer_crm from the Board revenue calculation; fix the CRM match as described for int_customer_crm."
+- **Evidence:** `sql/qa/13_chain_marts.sql` (Check 2); `client_repo/models/marts/mart_board_kpis_monthly.sql`.
+- **Next action:** Confirm the total with a SUM.
+
+### 2026-12-06 | Trust & Quality | Observation | What the Board numbers really measure
+- **What:** `rev_tot` = all invoiced amounts (paid and open) by invoice month, so annual plans land in one month; Finance spreads them as MRR. `cust_n` counts subscriptions (not customers) created in the month that are active or trialing today; `cust_cum` is their running total; `arpa_x` = `rev_tot` / `cust_cum`.
+- **Why it matters:** Finance and Board answer different questions under similar labels (Standard 3). `cust_n` rewrites history: a subscription that cancels disappears from the month it started, and trials count as customers. The names promise more than the code delivers (Standard 4).
+- **Evidence:** `client_repo/models/marts/mart_board_kpis_monthly.sql`; `sql/qa/13_chain_marts.sql` (Check 1).
+- **Next action:** Read the Finance SQL (`int_mrr_monthly`, `mart_finance_mrr_monthly`); ask the client what the board should see: MRR or invoiced revenue, and which customer count.
+
