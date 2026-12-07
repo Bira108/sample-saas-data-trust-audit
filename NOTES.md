@@ -254,3 +254,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Candidate finding. The current month always looks incomplete, and if loads stop or the table is rebuilt late, the dashboard shows a false collapse (December: about -75%). Results also change by the day the table is rebuilt. Suggested fix: "Report only completed months (or mark the current month as partial), and base the cut-off on the last loaded data date, not today's date."
 - **Evidence:** `sql/qa/13_chain_marts.sql` (Check 5); `client_repo/models/marts/mart_finance_mrr_monthly.sql`.
 - **Next action:** Finish link 3 with the remaining marts (Product, customer_360, sales pipeline).
+
+### 2026-12-07 | Trust & Quality | Observation | Product dashboard events include duplicates
+- **What:** `mart_product_usage_monthly` counts MAU as distinct users (not affected by duplicates), but counts events with count(*) and countif, with no deduplication. Duplicates are 1.8-2.1% of events every month. October 2026 shows fewer events than September (32,555 vs 34,043) despite steady growth: the four missing days.
+- **Why it matters:** Candidate finding (amber): every event number on the Product dashboard is about 2% too high, and October is understated. The steady rate points to a systematic resend at the source. Suggested fix: "Remove duplicate events in staging (keep the first received copy per event_id) and add a uniqueness test on event_id."
+- **Evidence:** `sql/qa/14_chain_product.sql`; `client_repo/models/marts/mart_product_usage_monthly.sql`.
+- **Next action:** Link 3: `mart_customer_360` and `mart_sales_pipeline` (when the practice run resumes).
