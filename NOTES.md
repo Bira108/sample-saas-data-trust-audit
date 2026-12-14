@@ -260,3 +260,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Candidate finding (amber): every event number on the Product dashboard is about 2% too high, and October is understated. The steady rate points to a systematic resend at the source. Suggested fix: "Remove duplicate events in staging (keep the first received copy per event_id) and add a uniqueness test on event_id."
 - **Evidence:** `sql/qa/14_chain_product.sql`; `client_repo/models/marts/mart_product_usage_monthly.sql`.
 - **Next action:** Link 3: `mart_customer_360` and `mart_sales_pipeline` (when the practice run resumes).
+
+### 2026-12-15 | Standard 1 | Setup | Branch and pull-request workflow
+- What: From link 3 on, each piece of audit work is done on its own branch and merged into `main` through a pull request. First branch: `link-3-customer-360` (link 3: marts compared with the layers they are built from, starting with `mart_customer_360`).
+- Why it matters: `main` stays the reviewed version the client sees. Each pull request gives a dated record of what changed and why, and is where changes are reviewed before they are merged.
+- Evidence: Branch `link-3-customer-360` created from `main`; pull request opened for it.
+- Next action: Write `sql/qa/15_chain_customer_360.sql` on this branch, add its NOTES entry, then merge the pull request when link 3 is complete.
