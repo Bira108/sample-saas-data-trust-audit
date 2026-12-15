@@ -269,10 +269,7 @@ Decisions, observations, gaps and questions, newest last.
 
 ### 2026-12-15 | Standard 1 | Link 3 | mart_customer_360 breaks one row per customer
 
-**What:** `mart_customer_360` has 2,077 rows for 2,000 customers. The 77 extra rows are not created in the mart. They are inherited from `int_customer_crm`, which joins billing customers to CRM companies on `email_domain`. Some domains appear twice in `stg_crm_companies`, so 77 customers match two company records.
-
-**Why it matters:** The CS team's main customer table lists 77 customers twice (3.85% of rows). A total LTV built on the mart is overstated by €157,829.33 (4.05%). For 60 of these 77 customers, the two company records name different account owners, so the CS team cannot tell who owns the relationship.
-
-**Evidence:** `sql/qa/15_chain_customer_360.sql`, parts 1 to 7. Subscriptions were tested and cleared (0 extra rows). Part 5 proves the root cause: 77 affected customers, 77 extra rows. Part 6 finds 60 customers with two different account owners. Part 7 measures the LTV double-count.
-
-**Next action:** Recommend a fix: one company record per domain in the CRM, or a match on a unique key instead of domain. Then continue link 3 with `mart_sales_pipeline`.
+- **What:** `mart_customer_360` has 2,077 rows for 2,000 customers. The 77 extra rows are not created in the mart. They are inherited from `int_customer_crm`, which joins billing customers to CRM companies on `email_domain`. Some domains appear twice in `stg_crm_companies`, so 77 customers match two company records.
+- **Why it matters:** The CS team's main customer table lists 77 customers twice (3.85% of rows). A total LTV built on the mart is overstated by €157,829.33 (4.05%). For 60 of these 77 customers, the two company records name different account owners, so the CS team cannot tell who owns the relationship.
+- **Evidence:** `sql/qa/15_chain_customer_360.sql`, parts 1 to 7. Subscriptions were tested and cleared (0 extra rows). Part 5 proves the root cause: 77 affected customers, 77 extra rows. Part 6 finds 60 customers with two different account owners. Part 7 measures the LTV double-count.
+- **Next action:** Recommend a fix: one company record per domain in the CRM, or a match on a unique key instead of domain. Then continue link 3 with `mart_sales_pipeline`.
