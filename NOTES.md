@@ -266,3 +266,10 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** `main` stays the reviewed version the client sees. Each pull request gives a dated record of what changed and why, and is where changes are reviewed before they are merged.
 - **Evidence:** Branch `link-3-customer-360` created from `main`; pull request opened for it.
 - **Next action:** Write `sql/qa/15_chain_customer_360.sql` on this branch, add its NOTES entry, then merge the pull request when link 3 is complete.
+
+### 2026-12-15 | Standard 1 | Link 3 | mart_customer_360 breaks one row per customer
+
+**What:** `mart_customer_360` has 2,077 rows for 2,000 customers. The 77 extra rows are not created in the mart. They are inherited from `int_customer_crm`, which joins billing customers to CRM companies on `email_domain`. Some domains appear twice in `stg_crm_companies`, so 77 customers match two company records.
+**Why it matters:** The CS team's main customer table lists 77 customers twice (3.85% of rows). Any total built on the mart, such as LTV or seats, counts these customers twice.
+**Evidence:** `sql/qa/15_chain_customer_360.sql`, parts 1 to 5. Subscriptions were tested and cleared (0 extra rows). Part 5 proves the root cause: 77 affected customers, 77 extra rows.
+**Next action:** Check whether the duplicate company records have different `account_owner` values. Measure the LTV double-count. Recommend a fix: one company record per domain in the CRM, or a match on a unique key instead of domain. Then continue link 3 with `mart_sales_pipeline`.
