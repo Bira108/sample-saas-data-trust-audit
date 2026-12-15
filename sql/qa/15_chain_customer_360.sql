@@ -86,3 +86,18 @@ select
   countif(n_owners > 1) as conflicting_owners
 from owners_per_customer;
 -- Result: 77 duplicated customers, 60 with two different account owners.
+
+
+-- Part 7: how much LTV is counted twice in the mart?
+with one_row_per_customer as (
+  select distinct
+    customer_id,
+    ltv
+  from marts.mart_customer_360
+)
+select
+  (select round(sum(ltv), 2) from marts.mart_customer_360) as ltv_mart_total,
+  round(sum(ltv), 2)                                       as ltv_deduplicated
+from one_row_per_customer;
+-- Result: 4,059,585.91 vs 3,901,756.58. LTV overstated by EUR 157,829.33 (4.05%).
+
