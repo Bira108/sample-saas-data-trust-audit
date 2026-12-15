@@ -71,3 +71,18 @@ from staging.stg_customers c
 join domain_counts dc
   on dc.domain = c.email_domain;
 -- Result: 77 affected customers, 77 extra rows. Root cause confirmed.
+
+-- Part 6: do duplicate company records disagree on account owner?
+with owners_per_customer as (
+  select
+    customer_id,
+    count(distinct account_owner) as n_owners
+  from intermediate.int_customer_crm
+  group by customer_id
+  having count(*) > 1
+)
+select
+  count(*)              as duplicated_customers,
+  countif(n_owners > 1) as conflicting_owners
+from owners_per_customer;
+-- Result: 77 duplicated customers, 60 with two different account owners.
