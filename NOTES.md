@@ -279,4 +279,4 @@ Decisions, observations, gaps and questions, newest last.
 - **What:** `mart_sales_pipeline` keeps its promise of one row per deal. It joins deals to CRM companies on `company_id`, which is unique in `stg_crm_companies`, so the duplicate company records found in `mart_customer_360` do not affect it.
 - **Why it matters:** The sales team can trust this table. Deal counts, company details and pipeline value all match staging, so totals by stage or owner are not inflated or missing deals.
 - **Evidence:** `sql/qa/16_chain_sales_pipeline.sql`, parts 1 to 3. Grain: 1,263 rows, 1,263 distinct deals, 1,263 in staging. Completeness: 0 deals without a company, 0 pointing to an unknown company. Value: €5,338,494.00 in both mart and staging.
-- **Next action:** None for this mart. Link 3 is complete for both marts: merge PR #1 after updating its description.
+- **Next action:** None for this mart. Link 3 continues with the three remaining marts: `mart_board_kpis_monthly`, `mart_finance_mrr_monthly` and `mart_product_usage_monthly`. Merge PR #1 only after all five are tested.
