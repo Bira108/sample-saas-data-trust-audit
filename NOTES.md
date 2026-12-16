@@ -280,3 +280,10 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The sales team can trust this table. Deal counts, company details and pipeline value all match staging, so totals by stage or owner are not inflated or missing deals.
 - **Evidence:** `sql/qa/16_chain_sales_pipeline.sql`, parts 1 to 3. Grain: 1,263 rows, 1,263 distinct deals, 1,263 in staging. Completeness: 0 deals without a company, 0 pointing to an unknown company. Value: €5,338,494.00 in both mart and staging.
 - **Next action:** None for this mart. Link 3 continues with the three remaining marts: `mart_board_kpis_monthly`, `mart_finance_mrr_monthly` and `mart_product_usage_monthly`. Merge PR #1 only after all five are tested.
+
+### 2026-12-16 | Standard 1 | Link 3 | mart_board_kpis_monthly: revenue inflated, customers miscounted
+
+- **What:** Three problems in the board pack. (1) Revenue: the `rev` CTE joins invoices to `int_customer_crm` before grouping by month, so the 77 duplicated customers have every invoice counted twice. (2) Customers: `cust_n` counts subscriptions with status active **or trialing**, so trials are reported as customers. (3) Months: the mart builds its months from revenue, so a month without invoices drops its new customers.
+- **Why it matters:** The board sees revenue 4.05% too high in all 24 months (€157,829.33 in total, e.g. +€25,567 in June 2026). 50 of the 906 "customers" (5.5%) are trials. `arpa_x` combines both errors. One subscription (Nov 2024) is missing, so `cust_cum` ends at 905 instead of 906.
+- **Evidence:** `sql/qa/17_chain_board_kpis.sql`, parts 1 to 4. Part 2 proves the revenue cause: extra revenue in the mart equals the invoices of the duplicated customers exactly (€157,829.33 / €157,829.33). This is the same amount as the LTV double-count in `mart_customer_360`: one root cause, two marts.
+- **Next action:** Recommend: group invoices by customer before any CRM join (or fix the CRM duplicates at the source); define "customer" explicitly and report trials separately; build months from a calendar, not from revenue. Then continue link 3 with `mart_finance_mrr_monthly`.
