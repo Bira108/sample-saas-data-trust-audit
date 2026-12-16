@@ -42,3 +42,29 @@ select
    ))                                                                     as invoices_of_duplicated_customers
 from (select 1);
 -- Result: 157,829.33 / 157,829.33. Root cause confirmed.
+
+-- Part 3: how many "customers" are trials?
+select
+  countif(status = 'active')   as active_subs,
+  countif(status = 'trialing') as trialing_subs,
+  count(*)                     as counted_as_customers
+from staging.stg_subscriptions
+where status in ('active', 'trialing');
+-- Result: 856 active, 50 trialing, 906 counted. 5.5% of "customers" are trials.
+
+-- Part 4: subscriptions in months with no revenue row
+with cust as (
+  select
+    date_trunc(date(created_at), month) as mth,
+    count(*)                            as new_cust
+  from staging.stg_subscriptions
+  where status in ('active', 'trialing')
+  group by 1
+)
+select
+  c.mth,
+  c.new_cust
+from cust c
+where c.mth not in (select mth from marts.mart_board_kpis_monthly);
+-- Result: 2024-11-01, 1. The mart's months come from revenue, so this
+-- subscription is dropped: cust_cum ends at 905 instead of 906.
