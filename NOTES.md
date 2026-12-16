@@ -273,3 +273,10 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The CS team's main customer table lists 77 customers twice (3.85% of rows). A total LTV built on the mart is overstated by €157,829.33 (4.05%). For 60 of these 77 customers, the two company records name different account owners, so the CS team cannot tell who owns the relationship.
 - **Evidence:** `sql/qa/15_chain_customer_360.sql`, parts 1 to 7. Subscriptions were tested and cleared (0 extra rows). Part 5 proves the root cause: 77 affected customers, 77 extra rows. Part 6 finds 60 customers with two different account owners. Part 7 measures the LTV double-count.
 - **Next action:** Recommend a fix: one company record per domain in the CRM, or a match on a unique key instead of domain. Then continue link 3 with `mart_sales_pipeline`.
+
+### 2026-12-16 | Standard 1 | Link 3 | mart_sales_pipeline passes all three checks
+
+- **What:** `mart_sales_pipeline` keeps its promise of one row per deal. It joins deals to CRM companies on `company_id`, which is unique in `stg_crm_companies`, so the duplicate company records found in `mart_customer_360` do not affect it.
+- **Why it matters:** The sales team can trust this table. Deal counts, company details and pipeline value all match staging, so totals by stage or owner are not inflated or missing deals.
+- **Evidence:** `sql/qa/16_chain_sales_pipeline.sql`, parts 1 to 3. Grain: 1,263 rows, 1,263 distinct deals, 1,263 in staging. Completeness: 0 deals without a company, 0 pointing to an unknown company. Value: €5,338,494.00 in both mart and staging.
+- **Next action:** None for this mart. Link 3 is complete for both marts: merge PR #1 after updating its description.
