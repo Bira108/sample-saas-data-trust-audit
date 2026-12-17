@@ -296,3 +296,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Next action:** Recommend rebuilding the mart on a schedule (at least daily) and showing a "data as of" date on the Finance dashboard. Then continue link 3 with `mart_product_usage_monthly`.
 - **Update (part 4):** All 5 marts were built in one run on 2026-11-19 between 22:42:22 and 22:42:28 UTC and never rebuilt. Staleness affects the whole reporting layer, not only Finance.
 
+### 2026-12-17 | Standard 1 | Link 3 | mart_product_usage_monthly: events counted twice
+
+- **What:** `stg_app_events` does not keep its promise of one row per event: 370,206 rows but only 363,079 unique `event_id`s. The 7,127 duplicates (1.96%) are spread evenly across all six event types (1.85% to 2.05%), and the mart counts every row with `count(*)` / `countif`.
+- **Why it matters:** The product dashboard overstates usage by about 2%: meetings recorded +1,430, summaries +1,487, shares +608, total events +7,127. MAU is not affected, because it counts distinct users. The even spread points to the event delivery (retries or reloads), not to one broken feature.
+- **Evidence:** `sql/qa/19_chain_product_usage.sql`, parts 1 to 3. Mart `events_total` = 370,206 = staging rows; unique events = 363,079.
+- **Next action:** Recommend deduplicating on `event_id` in staging (one fix, every mart above it clean) and adding a uniqueness test on the key of every staging table. Link 3 is complete for all 5 marts: update the PR #1 description and merge.
