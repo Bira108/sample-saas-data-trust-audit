@@ -287,3 +287,10 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The board sees revenue 4.05% too high in all 24 months (€157,829.33 in total, e.g. +€25,567 in June 2026). 50 of the 906 "customers" (5.5%) are trials. `arpa_x` combines both errors. One subscription (Nov 2024) is missing, so `cust_cum` ends at 905 instead of 906.
 - **Evidence:** `sql/qa/17_chain_board_kpis.sql`, parts 1 to 4. Part 2 proves the revenue cause: extra revenue in the mart equals the invoices of the duplicated customers exactly (€157,829.33 / €157,829.33). This is the same amount as the LTV double-count in `mart_customer_360`: one root cause, two marts.
 - **Next action:** Recommend: group invoices by customer before any CRM join (or fix the CRM duplicates at the source); define "customer" explicitly and report trials separately; build months from a calendar, not from revenue. Then continue link 3 with `mart_finance_mrr_monthly`.
+
+### 2026-12-17 | Standard 1 | Link 3 | mart_finance_mrr_monthly: correct logic, stale data
+
+- **What:** The mart is a plain monthly sum of `int_mrr_monthly` with no joins, so its logic matches the source. But its filter keeps months up to "the current month" as of the day it was built, and the table was last built on 19 Nov 2026. December 2026 is therefore missing.
+- **Why it matters:** The Finance dashboard has been frozen in November for 28 days with no warning: €83,580.88 of December MRR is not shown. The exclusion of future months (€461,918.97 in 2027) is correct by design.
+- **Evidence:** `sql/qa/18_chain_finance_mrr.sql`, parts 1 to 3. Source total €3,896,167.67 vs mart €3,350,667.82; the gap of €545,499.85 equals future months (€461,918.97) plus December 2026 (€83,580.88) exactly. BigQuery's own metadata confirms the build date: 2026-11-19 22:42 UTC; latest month in the mart: 2026-11-01.
+- **Next action:** Recommend rebuilding the mart on a schedule (at least daily) and showing a "data as of" date on the Finance dashboard. Then continue link 3 with `mart_product_usage_monthly`.
