@@ -39,3 +39,12 @@ select
    from marts.mart_finance_mrr_monthly)                   as latest_month_in_mart
 from (select 1);
 -- Result: 2026-11-19 22:42 UTC / 2026-11-01. The mart is 28 days stale.
+
+-- Part 4: freshness of all marts
+select
+  table_name,
+  creation_time
+from marts.INFORMATION_SCHEMA.TABLES
+order by table_name;
+-- Result: all 5 marts built 2026-11-19 22:42:22 to 22:42:28 UTC.
+-- One pipeline run, never repeated: the whole reporting layer is stale.
