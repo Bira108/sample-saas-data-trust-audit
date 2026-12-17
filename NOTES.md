@@ -260,3 +260,45 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** Candidate finding (amber): every event number on the Product dashboard is about 2% too high, and October is understated. The steady rate points to a systematic resend at the source. Suggested fix: "Remove duplicate events in staging (keep the first received copy per event_id) and add a uniqueness test on event_id."
 - **Evidence:** `sql/qa/14_chain_product.sql`; `client_repo/models/marts/mart_product_usage_monthly.sql`.
 - **Next action:** Link 3: `mart_customer_360` and `mart_sales_pipeline` (when the practice run resumes).
+
+### 2026-12-15 | Standard 1 | Setup | Branch and pull-request workflow
+- **What:** From link 3 on, each piece of audit work is done on its own branch and merged into `main` through a pull request. First branch: `link-3-customer-360` (link 3: marts compared with the layers they are built from, starting with `mart_customer_360`).
+- **Why it matters:** `main` stays the reviewed version the client sees. Each pull request gives a dated record of what changed and why, and is where changes are reviewed before they are merged.
+- **Evidence:** Branch `link-3-customer-360` created from `main`; pull request opened for it.
+- **Next action:** Write `sql/qa/15_chain_customer_360.sql` on this branch, add its NOTES entry, then merge the pull request when link 3 is complete.
+
+### 2026-12-15 | Standard 1 | Link 3 | mart_customer_360 breaks one row per customer
+
+- **What:** `mart_customer_360` has 2,077 rows for 2,000 customers. The 77 extra rows are not created in the mart. They are inherited from `int_customer_crm`, which joins billing customers to CRM companies on `email_domain`. Some domains appear twice in `stg_crm_companies`, so 77 customers match two company records.
+- **Why it matters:** The CS team's main customer table lists 77 customers twice (3.85% of rows). A total LTV built on the mart is overstated by €157,829.33 (4.05%). For 60 of these 77 customers, the two company records name different account owners, so the CS team cannot tell who owns the relationship.
+- **Evidence:** `sql/qa/15_chain_customer_360.sql`, parts 1 to 7. Subscriptions were tested and cleared (0 extra rows). Part 5 proves the root cause: 77 affected customers, 77 extra rows. Part 6 finds 60 customers with two different account owners. Part 7 measures the LTV double-count.
+- **Next action:** Recommend a fix: one company record per domain in the CRM, or a match on a unique key instead of domain. Then continue link 3 with `mart_sales_pipeline`.
+
+### 2026-12-16 | Standard 1 | Link 3 | mart_sales_pipeline passes all three checks
+
+- **What:** `mart_sales_pipeline` keeps its promise of one row per deal. It joins deals to CRM companies on `company_id`, which is unique in `stg_crm_companies`, so the duplicate company records found in `mart_customer_360` do not affect it.
+- **Why it matters:** The sales team can trust this table. Deal counts, company details and pipeline value all match staging, so totals by stage or owner are not inflated or missing deals.
+- **Evidence:** `sql/qa/16_chain_sales_pipeline.sql`, parts 1 to 3. Grain: 1,263 rows, 1,263 distinct deals, 1,263 in staging. Completeness: 0 deals without a company, 0 pointing to an unknown company. Value: €5,338,494.00 in both mart and staging.
+- **Next action:** None for this mart. Link 3 continues with the three remaining marts: `mart_board_kpis_monthly`, `mart_finance_mrr_monthly` and `mart_product_usage_monthly`. Merge PR #1 only after all five are tested.
+
+### 2026-12-16 | Standard 1 | Link 3 | mart_board_kpis_monthly: revenue inflated, customers miscounted
+
+- **What:** Three problems in the board pack. (1) Revenue: the `rev` CTE joins invoices to `int_customer_crm` before grouping by month, so the 77 duplicated customers have every invoice counted twice. (2) Customers: `cust_n` counts subscriptions with status active **or trialing**, so trials are reported as customers. (3) Months: the mart builds its months from revenue, so a month without invoices drops its new customers.
+- **Why it matters:** The board sees revenue 4.05% too high in all 24 months (€157,829.33 in total, e.g. +€25,567 in June 2026). 50 of the 906 "customers" (5.5%) are trials. `arpa_x` combines both errors. One subscription (Nov 2024) is missing, so `cust_cum` ends at 905 instead of 906.
+- **Evidence:** `sql/qa/17_chain_board_kpis.sql`, parts 1 to 4. Part 2 proves the revenue cause: extra revenue in the mart equals the invoices of the duplicated customers exactly (€157,829.33 / €157,829.33). This is the same amount as the LTV double-count in `mart_customer_360`: one root cause, two marts.
+- **Next action:** Recommend: group invoices by customer before any CRM join (or fix the CRM duplicates at the source); define "customer" explicitly and report trials separately; build months from a calendar, not from revenue. Then continue link 3 with `mart_finance_mrr_monthly`.
+
+### 2026-12-17 | Standard 1 | Link 3 | mart_finance_mrr_monthly: correct logic, stale data
+
+- **What:** The mart is a plain monthly sum of `int_mrr_monthly` with no joins, so its logic matches the source. But its filter keeps months up to "the current month" as of the day it was built, and the table was last built on 19 Nov 2026. December 2026 is therefore missing.
+- **Why it matters:** The Finance dashboard has been frozen in November for 28 days with no warning: €83,580.88 of December MRR is not shown. The exclusion of future months (€461,918.97 in 2027) is correct by design.
+- **Evidence:** `sql/qa/18_chain_finance_mrr.sql`, parts 1 to 3. Source total €3,896,167.67 vs mart €3,350,667.82; the gap of €545,499.85 equals future months (€461,918.97) plus December 2026 (€83,580.88) exactly. BigQuery's own metadata confirms the build date: 2026-11-19 22:42 UTC; latest month in the mart: 2026-11-01.
+- **Next action:** Recommend rebuilding the mart on a schedule (at least daily) and showing a "data as of" date on the Finance dashboard. Then continue link 3 with `mart_product_usage_monthly`.
+- **Update (part 4):** All 5 marts were built in one run on 2026-11-19 between 22:42:22 and 22:42:28 UTC and never rebuilt. Staleness affects the whole reporting layer, not only Finance.
+
+### 2026-12-17 | Standard 1 | Link 3 | mart_product_usage_monthly: events counted twice
+
+- **What:** `stg_app_events` does not keep its promise of one row per event: 370,206 rows but only 363,079 unique `event_id`s. The 7,127 duplicates (1.96%) are spread evenly across all six event types (1.85% to 2.05%), and the mart counts every row with `count(*)` / `countif`.
+- **Why it matters:** The product dashboard overstates usage by about 2%: meetings recorded +1,430, summaries +1,487, shares +608, total events +7,127. MAU is not affected, because it counts distinct users. The even spread points to the event delivery (retries or reloads), not to one broken feature.
+- **Evidence:** `sql/qa/19_chain_product_usage.sql`, parts 1 to 3. Mart `events_total` = 370,206 = staging rows; unique events = 363,079.
+- **Next action:** Recommend deduplicating on `event_id` in staging (one fix, every mart above it clean) and adding a uniqueness test on the key of every staging table. Link 3 is complete for all 5 marts: update the PR #1 description and merge.
