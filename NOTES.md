@@ -294,3 +294,5 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The Finance dashboard has been frozen in November for 28 days with no warning: €83,580.88 of December MRR is not shown. The exclusion of future months (€461,918.97 in 2027) is correct by design.
 - **Evidence:** `sql/qa/18_chain_finance_mrr.sql`, parts 1 to 3. Source total €3,896,167.67 vs mart €3,350,667.82; the gap of €545,499.85 equals future months (€461,918.97) plus December 2026 (€83,580.88) exactly. BigQuery's own metadata confirms the build date: 2026-11-19 22:42 UTC; latest month in the mart: 2026-11-01.
 - **Next action:** Recommend rebuilding the mart on a schedule (at least daily) and showing a "data as of" date on the Finance dashboard. Then continue link 3 with `mart_product_usage_monthly`.
+- **Update (part 4):** All 5 marts were built in one run on 2026-11-19 between 22:42:22 and 22:42:28 UTC and never rebuilt. Staleness affects the whole reporting layer, not only Finance.
+
