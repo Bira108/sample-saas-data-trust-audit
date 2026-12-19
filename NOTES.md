@@ -309,3 +309,11 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The revenue and customer numbers are not distorted by missing values. The FAIL shows why every FAIL is diagnosed first: reported as-is, it would have claimed 57% of subscription data was incomplete.
 - **Evidence:** `sql/qa/20_completeness_staging.sql` (with both diagnosis queries), table `audit_qa.chk_completeness`.
 - **Next action:** Part A, validity: values outside the allowed list or range.
+
+### 2026-12-19 | Standard 1 | Part A | Validity: values follow the rules
+
+- **What:** Part 1: listed every value of 12 fixed-list columns (statuses, currencies, deal stages, refund reasons, event names). 41 values, all valid: no spelling variants, no odd values, no nulls. Billing values match Stripe's documented codes. Part 2: smallest and largest value of key amounts, counts and dates. All amounts and counts positive; all dates between Nov 2024 and the build date. `period_end` up to Nov 2027 is valid (annual invoices cover the coming year).
+- **Why it matters:** Reports group and filter on these values. One variant spelling (`paid` vs `Paid`) would split a total without any error. None found.
+- **Evidence:** `sql/qa/21_validity_staging.sql`, parts 1 and 2, results in the file.
+- **Next action:** Part A, consistency: orphan rows, and check that no refund is larger than its own invoice.
+
