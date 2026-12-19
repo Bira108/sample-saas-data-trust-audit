@@ -302,3 +302,10 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The product dashboard overstates usage by about 2%: meetings recorded +1,430, summaries +1,487, shares +608, total events +7,127. MAU is not affected, because it counts distinct users. The even spread points to the event delivery (retries or reloads), not to one broken feature.
 - **Evidence:** `sql/qa/19_chain_product_usage.sql`, parts 1 to 3. Mart `events_total` = 370,206 = staging rows; unique events = 363,079.
 - **Next action:** Recommend deduplicating on `event_id` in staging (one fix, every mart above it clean) and adding a uniqueness test on the key of every staging table. Link 3 is complete for all 5 marts: update the PR #1 description and merge.
+
+### 2026-12-19 | Standard 1 | Part A | Completeness: required columns are filled
+
+- **What:** Checked 35 required columns in the 8 staging tables for empty values (NULL or blank). Required = a key metric, a join or a date filter depends on it. First run: 2 FAIL, `current_period_start` and `current_period_end` in `stg_subscriptions` (1,144 of 2,000 empty). Diagnosis: the empties are exactly the canceled (1,094) and trialing (50) subscriptions, and raw shows the same split, so nothing was lost. Empty by design: these columns are required for active subscriptions only. After refining the rule: 35 of 35 PASS.
+- **Why it matters:** The revenue and customer numbers are not distorted by missing values. The FAIL shows why every FAIL is diagnosed first: reported as-is, it would have claimed 57% of subscription data was incomplete.
+- **Evidence:** `sql/qa/20_completeness_staging.sql` (with both diagnosis queries), table `audit_qa.chk_completeness`.
+- **Next action:** Part A, validity: values outside the allowed list or range.
