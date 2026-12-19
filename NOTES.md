@@ -317,3 +317,9 @@ Decisions, observations, gaps and questions, newest last.
 - **Evidence:** `sql/qa/21_validity_staging.sql`, parts 1 and 2, results in the file.
 - **Next action:** Part A, consistency: orphan rows, and check that no refund is larger than its own invoice.
 
+### 2026-12-19 | Standard 1 | Part A | Consistency: tables agree with each other
+
+- **What:** Part 1: counted orphan rows on 9 links (invoices to customers, subscriptions and plans; subscriptions to customers and plans; refunds to invoices; app users to customers; events to users; deals to companies). 0 orphans on all 9; child rows equal each table's row count, so no join fan-out (parent keys reduced to distinct values). Part 2: checked the 156 refunds against their own invoices: 0 larger than the invoice, 0 in another currency, 0 dated before the invoice.
+- **Why it matters:** No revenue, customer or usage row is lost or unattributed when tables are joined. The 300 invoices removed between raw and staging (query 09) leave no refund orphaned. The validity lead (largest refund close to largest invoice) is closed with proof.
+- **Evidence:** `sql/qa/22_consistency_staging.sql`, parts 1 and 2, results in the file.
+- **Next action:** Part A, timeliness: latest date in every table compared with today.
