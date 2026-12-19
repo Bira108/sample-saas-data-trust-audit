@@ -323,3 +323,10 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** No revenue, customer or usage row is lost or unattributed when tables are joined. The 300 invoices removed between raw and staging (query 09) leave no refund orphaned. The validity lead (largest refund close to largest invoice) is closed with proof.
 - **Evidence:** `sql/qa/22_consistency_staging.sql`, parts 1 and 2, results in the file.
 - **Next action:** Part A, timeliness: latest date in every table compared with today.
+
+### 2026-12-19 | Standard 1 | Part A | Timeliness: staging loaded once, 2 refunds dated after the load
+
+- **What:** Newest records in 7 of 8 staging tables are from 11-15 Nov 2026. All 8 tables were built on 2026-11-19 at 22:42 UTC, in the same run as the marts: data was 4-8 days old at load and is 34-38 days behind today. `stg_refunds` holds 2 refunds dated after the load: `re_000152` (23 Nov, 122.70) and `re_000067` (1 Dec, 168.81), EUR 291.51 in total. Raw has the same dates.
+- **Why it matters:** In this practice setup the warehouse was loaded once on purpose, so the staleness comes from the setup; at a real client, no new data since the load date would be a finding. The two refunds are a candidate finding: a table cannot hold refunds dated after it was loaded, so the source sent wrong or future dates. Small amount, but refunds feed net revenue.
+- **Evidence:** `sql/qa/23_timeliness_staging.sql`, parts 1 to 4. Query 21 did not include refund dates; part 3 closes that gap.
+- **Next action:** Ask the client why the billing export holds refunds dated after the export. Part A, accuracy: compare a sample of records with the source files.
