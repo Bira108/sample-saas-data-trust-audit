@@ -330,3 +330,10 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** In this practice setup the warehouse was loaded once on purpose, so the staleness comes from the setup; at a real client, no new data since the load date would be a finding. The two refunds are a candidate finding: a table cannot hold refunds dated after it was loaded, so the source sent wrong or future dates. Small amount, but refunds feed net revenue.
 - **Evidence:** `sql/qa/23_timeliness_staging.sql`, parts 1 to 4. Query 21 did not include refund dates; part 3 closes that gap.
 - **Next action:** Ask the client why the billing export holds refunds dated after the export. Part A, accuracy: compare a sample of records with the source files.
+
+### 2026-12-19 | Standard 1 | Part A | Accuracy: sample matches the source file
+
+- **What:** Took a random but reproducible sample of 5 invoices from `stg_invoices` (sorted by `FARM_FINGERPRINT(invoice_id)`) and compared `customer_id`, `invoice_date`, `amount`, `currency` and `status` with the source file `raw/raw_billing_invoices` in sample_client_package1. 25 of 25 values match. The file was opened read-only and closed without saving.
+- **Why it matters:** All other checks compare the warehouse with itself; this is the only one that looks outside it. Values arrived from the source unchanged. Limit: 5 records prove the sample, not every row (row counts for all tables were matched in query 06).
+- **Evidence:** `sql/qa/24_accuracy_sample.sql`, result in the file.
+- **Next action:** Part A complete. Part B: compare raw with staging for the 6 tables not yet chained (app_users, customers, refunds, subscriptions, crm_companies, crm_deals).
