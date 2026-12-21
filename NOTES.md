@@ -302,3 +302,38 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** The product dashboard overstates usage by about 2%: meetings recorded +1,430, summaries +1,487, shares +608, total events +7,127. MAU is not affected, because it counts distinct users. The even spread points to the event delivery (retries or reloads), not to one broken feature.
 - **Evidence:** `sql/qa/19_chain_product_usage.sql`, parts 1 to 3. Mart `events_total` = 370,206 = staging rows; unique events = 363,079.
 - **Next action:** Recommend deduplicating on `event_id` in staging (one fix, every mart above it clean) and adding a uniqueness test on the key of every staging table. Link 3 is complete for all 5 marts: update the PR #1 description and merge.
+
+### 2026-12-19 | Standard 1 | Part A | Completeness: required columns are filled
+
+- **What:** Checked 35 required columns in the 8 staging tables for empty values (NULL or blank). Required = a key metric, a join or a date filter depends on it. First run: 2 FAIL, `current_period_start` and `current_period_end` in `stg_subscriptions` (1,144 of 2,000 empty). Diagnosis: the empties are exactly the canceled (1,094) and trialing (50) subscriptions, and raw shows the same split, so nothing was lost. Empty by design: these columns are required for active subscriptions only. After refining the rule: 35 of 35 PASS.
+- **Why it matters:** The revenue and customer numbers are not distorted by missing values. The FAIL shows why every FAIL is diagnosed first: reported as-is, it would have claimed 57% of subscription data was incomplete.
+- **Evidence:** `sql/qa/20_completeness_staging.sql` (with both diagnosis queries), table `audit_qa.chk_completeness`.
+- **Next action:** Part A, validity: values outside the allowed list or range.
+
+### 2026-12-19 | Standard 1 | Part A | Validity: values follow the rules
+
+- **What:** Part 1: listed every value of 12 fixed-list columns (statuses, currencies, deal stages, refund reasons, event names). 41 values, all valid: no spelling variants, no odd values, no nulls. Billing values match Stripe's documented codes. Part 2: smallest and largest value of key amounts, counts and dates. All amounts and counts positive; all dates between Nov 2024 and the build date. `period_end` up to Nov 2027 is valid (annual invoices cover the coming year).
+- **Why it matters:** Reports group and filter on these values. One variant spelling (`paid` vs `Paid`) would split a total without any error. None found.
+- **Evidence:** `sql/qa/21_validity_staging.sql`, parts 1 and 2, results in the file.
+- **Next action:** Part A, consistency: orphan rows, and check that no refund is larger than its own invoice.
+
+### 2026-12-19 | Standard 1 | Part A | Consistency: tables agree with each other
+
+- **What:** Part 1: counted orphan rows on 9 links (invoices to customers, subscriptions and plans; subscriptions to customers and plans; refunds to invoices; app users to customers; events to users; deals to companies). 0 orphans on all 9; child rows equal each table's row count, so no join fan-out (parent keys reduced to distinct values). Part 2: checked the 156 refunds against their own invoices: 0 larger than the invoice, 0 in another currency, 0 dated before the invoice.
+- **Why it matters:** No revenue, customer or usage row is lost or unattributed when tables are joined. The 300 invoices removed between raw and staging (query 09) leave no refund orphaned. The validity lead (largest refund close to largest invoice) is closed with proof.
+- **Evidence:** `sql/qa/22_consistency_staging.sql`, parts 1 and 2, results in the file.
+- **Next action:** Part A, timeliness: latest date in every table compared with today.
+
+### 2026-12-19 | Standard 1 | Part A | Timeliness: staging loaded once, 2 refunds dated after the load
+
+- **What:** Newest records in 7 of 8 staging tables are from 11-15 Nov 2026. All 8 tables were built on 2026-11-19 at 22:42 UTC, in the same run as the marts: data was 4-8 days old at load and is 34-38 days behind today. `stg_refunds` holds 2 refunds dated after the load: `re_000152` (23 Nov, 122.70) and `re_000067` (1 Dec, 168.81), EUR 291.51 in total. Raw has the same dates.
+- **Why it matters:** In this practice setup the warehouse was loaded once on purpose, so the staleness comes from the setup; at a real client, no new data since the load date would be a finding. The two refunds are a candidate finding: a table cannot hold refunds dated after it was loaded, so the source sent wrong or future dates. Small amount, but refunds feed net revenue.
+- **Evidence:** `sql/qa/23_timeliness_staging.sql`, parts 1 to 4. Query 21 did not include refund dates; part 3 closes that gap.
+- **Next action:** Ask the client why the billing export holds refunds dated after the export. Part A, accuracy: compare a sample of records with the source files.
+
+### 2026-12-19 | Standard 1 | Part A | Accuracy: sample matches the source file
+
+- **What:** Took a random but reproducible sample of 5 invoices from `stg_invoices` (sorted by `FARM_FINGERPRINT(invoice_id)`) and compared `customer_id`, `invoice_date`, `amount`, `currency` and `status` with the source file `raw/raw_billing_invoices` in sample_client_package1. 25 of 25 values match. The file was opened read-only and closed without saving.
+- **Why it matters:** All other checks compare the warehouse with itself; this is the only one that looks outside it. Values arrived from the source unchanged. Limit: 5 records prove the sample, not every row (row counts for all tables were matched in query 06).
+- **Evidence:** `sql/qa/24_accuracy_sample.sql`, result in the file.
+- **Next action:** Part A complete. Part B: compare raw with staging for the 6 tables not yet chained (app_users, customers, refunds, subscriptions, crm_companies, crm_deals).
