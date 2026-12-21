@@ -337,3 +337,10 @@ Decisions, observations, gaps and questions, newest last.
 - **Why it matters:** All other checks compare the warehouse with itself; this is the only one that looks outside it. Values arrived from the source unchanged. Limit: 5 records prove the sample, not every row (row counts for all tables were matched in query 06).
 - **Evidence:** `sql/qa/24_accuracy_sample.sql`, result in the file.
 - **Next action:** Part A complete. Part B: compare raw with staging for the 6 tables not yet chained (app_users, customers, refunds, subscriptions, crm_companies, crm_deals).
+
+### 2026-12-21 | Standard 1 | Part B | Raw to staging, 6 remaining tables: clean
+
+- **What:** Compared raw with staging for app_users, customers, refunds, subscriptions, crm_companies and crm_deals. Part 1: rows and unique keys match on all 6. Part 2: the same IDs on both sides (0 missing, 0 added). Part 3: 28 report columns compared value by value; 26 match exactly. Part 4: the two differences are deliberate cleaning: emails lowercased (226 of 2,000) and refund amounts converted from cents to euros (156 of 156); each rule explains 100% of its rows.
+- **Why it matters:** Nothing is lost, added or changed by mistake between raw and staging for these tables, so problems found in the marts come from later layers. With queries 09-14 (invoices, events), every raw table is now chained to staging.
+- **Evidence:** `sql/qa/25_chain_raw_to_staging.sql`, parts 1 to 4, results in the file.
+- **Next action:** Standard 2 should check whether the two cleaning rules are documented. Next in Standard 1: Part C (column types, empty or constant columns, rebuild schedule) and the results table in audit_qa.
